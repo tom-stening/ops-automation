@@ -2,7 +2,7 @@
 
 _Document type: Recurring maintenance cadence_
 _Status: Active_
-_Last updated: 2026-11-17_
+_Last updated: 2026-11-30_
 
 ## Purpose
 
@@ -60,6 +60,13 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 ### M-02 — Off-GitHub Backup
 
 - Run `scripts/backup_repos.py` and copy the new set to the second location (see `docs/BACKUP.md`).
+
+### M-03 — Actions Minutes Review
+
+- Run `python scripts/actions_usage.py billing --user <account>` and check the
+  month-end projection against the plan's included minutes.
+- Run `python scripts/actions_usage.py schedules` in each repo with the highest
+  usage, and move any schedule that runs more than daily to a push or daily trigger.
 
 ---
 

@@ -63,6 +63,7 @@ jobs:
           python scripts/polyglot_assess.py --json | python -m json.tool > /dev/null
           for c in weekly monthly quarterly; do python scripts/maintenance_issue.py "$c" > /dev/null; done
           python scripts/triage_emails.py --dry-run
+          python scripts/actions_usage.py schedules
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:

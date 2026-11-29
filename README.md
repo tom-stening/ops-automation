@@ -12,7 +12,7 @@ each calling repo.
 
 | Workflow | What it does | Suggested cadence | Caller permissions |
 | --- | --- | --- | --- |
-| [`triage-emails.yml`](.github/workflows/triage-emails.yml) | Files CI-failure emails (`emails/git_issues/unresolved/*.msg`) into `docs/KNOWN_ISSUES.md`, moves them to `in_progress/` and commits the result | Hourly and on push | `contents: write` |
+| [`triage-emails.yml`](.github/workflows/triage-emails.yml) | Files CI-failure emails (`emails/git_issues/unresolved/*.msg`) into `docs/KNOWN_ISSUES.md`, moves them to `in_progress/` and commits the result | Daily and on push | `contents: write` |
 | [`python-ci.yml`](.github/workflows/python-ci.yml) | Standard Python CI: install, lint, format check, type check and tests across several Python versions | Every push and PR | `contents: read` |
 | [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | Installs the Python project in a clean virtualenv, runs `pip-audit` on what was installed (task W-01) and lists each dependency's licence (Q-03) | Weekly | `contents: read` |
 | [`secret-scan.yml`](.github/workflows/secret-scan.yml) | Scans git history with gitleaks for committed credentials | Every push and PR, full history weekly | `contents: read` |
@@ -90,7 +90,16 @@ python scripts/triage_emails.py --repo-root ../RuleSet resolve KI-011 --note "Fi
 python scripts/polyglot_assess.py --repo-root ../RuleSet --hot-path-dir ruleset
 python scripts/maintenance_issue.py quarterly --format markdown
 python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner my-user
+python scripts/actions_usage.py schedules --repo-root ../RuleSet
+python scripts/actions_usage.py billing --user my-user
 ```
+
+`actions_usage.py` shows where Actions minutes go. `schedules` lists every
+`cron:` in a repo's workflows with its runs per month and flags any that run
+more than once a day (each run on a private repo bills at least a minute, even
+with nothing to do). `billing` reads the month's billing usage and lists
+minutes and cost by repository, with a month-end projection; its token needs
+the "Plan: read" account permission.
 
 `backup_repos.py` keeps a copy of every repository (all refs, plus issues,
 pull requests and releases as JSON) outside GitHub and proves each copy restores.
