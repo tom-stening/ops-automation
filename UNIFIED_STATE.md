@@ -41,7 +41,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
-- Where: UNIFIED_STATE.md at the repo root, on branch claude/agent-work-import until Tom merges that PR, then on main. Agents without repo access get a copy relayed by the coordinator.
+- Where: UNIFIED_STATE.md at the repo root. Every agent pushes record updates (claims, ticks, handoff lines) to branch claude/agent-work-import, never to main. After Tom merges a record PR, that branch restarts from main and a new record-only PR collects the next updates. Read the branch first; it is newer than main whenever they differ.
 - Claim: add "(claimed: <agent>, <YYYY-MM-DD>)" to the item's checkbox line and push that change before starting. Don't start an item someone else has claimed.
 - Stale: a claim with no commit in 48 hours is stale, and anyone may take it over.
 - Finish or stop: tick the item (with the PR or commit) or release the claim, and add a dated line under "Handoffs" saying what changed and what comes next. Add any new items the work uncovered.
