@@ -19,6 +19,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - Gemini: nothing project-specific.
 - ChatGPT: nothing project-specific.
 - Claude: Pipeline PRs #17 (scheduled workflow health and fleet adoption reports, issues #14 and #6) and #18 (run CI locally with act, #10; phone alerts via ntfy, #16, off by default). Idea-feed PRs #7, #12, #13 are open.
+- Gemini (chat "Outlook Email to WSL File Save", read 1 Dec): designed the Windows-side half of email triage. It's a pywin32 Python poller, started at logon by Task Scheduler. It saves each email in an Outlook Inbox/GitHub/<repo> subfolder into that repo's git_issues/{unresolved,resolved} folder in WSL, and skips repos that aren't cloned. It shortens filenames to stay under MAX_PATH and saves to Temp first, then moves into WSL, to avoid COM SaveAs failures. scripts/triage_emails.py here consumes those files. The Windows script lives on the desktop, not in this repo.
 
 ## Decisions already made
 - Phone alerts are built but off by default; turning them on is Tom's step (coordinator, 30 Nov).
