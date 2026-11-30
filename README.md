@@ -19,6 +19,7 @@ each calling repo.
 | [`maintenance-reminder.yml`](.github/workflows/maintenance-reminder.yml) | Opens the period's checklist issue from [`MAINTENANCE_CADENCE.md`](docs/MAINTENANCE_CADENCE.md) | Monthly and quarterly | `contents: read`, `issues: write` |
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
 | [`workflow-health.yml`](.github/workflows/workflow-health.yml) | Reports scheduled workflows GitHub disabled for inactivity, and public repos close to the 60-day cut-off; can re-enable them | Monthly, from an active repo | `contents: read`, `actions: read` (`actions: write` to re-enable) |
+| [`fleet-adoption.yml`](.github/workflows/fleet-adoption.yml) | Lists which repos call the shared workflows and at what ref, `ops-ref` mismatches, and repos keeping their own copy | Monthly | `contents: read` |
 
 ## Using them in a repo
 
@@ -79,6 +80,11 @@ the report only goes to the job summary), `ops-ref`, `python-version`.
 workflows. A quiet repo's own monthly job is disabled with everything else, so
 call it from a repo that stays active, or run the script locally.
 
+**fleet-adoption.yml**: `owner` (**required**), `strict` (`false`; fail on any
+mismatch or local copy), `ops-ref`, `python-version`, and an optional `token`
+secret with "Contents: read" on the account's repos (without it only public
+repos are read).
+
 ### Versions
 
 Callers can use `@main` (always latest) or pin a release tag such as `v1`
@@ -99,6 +105,7 @@ python scripts/polyglot_assess.py --repo-root ../RuleSet --hot-path-dir ruleset
 python scripts/maintenance_issue.py quarterly --format markdown
 python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner my-user
 python scripts/workflow_health.py --owner my-user            # add --enable to switch them back on
+python scripts/fleet_adoption.py --owner my-user --format markdown
 ```
 
 `backup_repos.py` keeps a copy of every repository (all refs, plus issues,

@@ -8,7 +8,7 @@ identifiers here.
 
 - Draft PRs waiting for review: #7 (release workflow and v1 tags), #12 (SHA pins and
   zizmor), #13 (Actions minutes report). Pipeline PR: `claude/pipeline-ops-automation`.
-- Ready idea-feed items not yet taken: #6 fleet adoption report, #10 local runs with
+- Ready idea-feed items not yet taken: #10 local runs with
   act, #11 OpenSSF Scorecard, #15 hash-pinned Python tools (touches the same lines
   as #12, so best after it merges), #16 phone alert on failure.
 - CI waiting for next billing cycle: tests and ruff are run locally in each session.
@@ -21,6 +21,18 @@ identifiers here.
   monthly workflow-health report. Not started until chosen.
 
 ## Log
+
+### 2026-11-30 22:18 AEDT: fleet adoption report (#6)
+
+- Added `scripts/fleet_adoption.py` (stdlib): reads each repo's `.github/workflows`
+  through the contents API (not code search, so private repos and fresh pushes count),
+  lists calls to the shared workflows with the pinned ref (main, branch, tag, SHA),
+  flags jobs whose `ops-ref` doesn't match the pin (only for workflows that take
+  `ops-ref`), and flags files named like a shared workflow that don't call it.
+- Added reusable `fleet-adoption.yml`, README entries, M-04 bullet, CI smoke run.
+- Evidence: unit tests 71 pass (12 new); ruff clean; live run against one public
+  repo of the account returned "no shared workflows" as expected.
+- Next: #11 OpenSSF Scorecard, or #10 local runs with act.
 
 ### 2026-11-30 22:16 AEDT: scheduled workflow health (#14)
 

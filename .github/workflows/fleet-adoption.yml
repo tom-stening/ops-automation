@@ -1,0 +1,67 @@
+name: Shared workflow adoption (shared)
+
+# Reusable workflow. Lists which repos call the shared workflows, the ref each
+# one pins, ops-ref mismatches, and repos keeping their own copy of a shared
+# workflow. The report goes to the job summary.
+#
+# Reading other repos' workflow files needs a token with "Contents: read" on
+# them, passed as the `token` secret. Without it only public repos are read.
+
+on:
+  workflow_call:
+    inputs:
+      owner:
+        description: "Check every repo owned by this account"
+        type: string
+        required: true
+      strict:
+        description: "Fail the job on any mismatch or local copy"
+        type: boolean
+        default: false
+      ops-ref:
+        description: "Branch or tag of ops-automation whose scripts to run. Match the ref after @ in your 'uses:' line."
+        type: string
+        default: main
+      python-version:
+        type: string
+        default: "3.12"
+    secrets:
+      token:
+        description: "Token that can read the repos' workflow files (optional)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout ops-automation scripts
+        uses: actions/checkout@v5
+        with:
+          repository: tom-stening/ops-automation
+          ref: ${{ inputs.ops-ref }}
+          path: .ops-automation
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Build the adoption report
+        env:
+          GH_TOKEN: ${{ secrets.token || github.token }}
+          OWNER: ${{ inputs.owner }}
+          STRICT: ${{ inputs.strict }}
+        run: |
+          args=(--owner "$OWNER" --format markdown)
+          if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+          set +e
+          python .ops-automation/scripts/fleet_adoption.py "${args[@]}" > "$RUNNER_TEMP/adoption.md"
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/adoption.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/adoption.md"
+          exit "$code"

@@ -64,6 +64,7 @@ jobs:
           for c in weekly monthly quarterly; do python scripts/maintenance_issue.py "$c" > /dev/null; done
           python scripts/triage_emails.py --dry-run
           python scripts/workflow_health.py --help > /dev/null
+          python scripts/fleet_adoption.py --help > /dev/null
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:
