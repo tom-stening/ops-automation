@@ -29,7 +29,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
 - [ ] #15 hash-pin the Python tools (#12 merged 1 Dec, so this is unblocked).
 - [ ] Get PR #20 (Scorecard) reviewed.
-- [ ] #4 publish v1.0.0 and move v1 to it (#7 merged; Actions are billing-locked so the Release workflow can't run; doing it by hand needs Tom's OK to force-move the v1 tag). #5 and #9 overlap #12 and #13.
+- [ ] #4 publish v1.0.0 and move v1 to it (#7 merged; Actions are billing-locked so the Release workflow can't run; Tom approved doing it by hand on 1 Dec, but cloud sessions cannot push tags or create releases, so Tom runs it locally or waits for Actions). #5 and #9 overlap #12 and #13.
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
