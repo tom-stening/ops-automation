@@ -25,16 +25,17 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - Phone alerts are built but off by default; turning them on is Tom's step (coordinator, 30 Nov).
 
 ## Outstanding work (one list, all sources)
-- [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merging is Tom's step.
+- [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merged 1 Dec on Tom's go-ahead (squash, in that order).
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
-- [ ] #15 hash-pin the Python tools (after #12 merges).
+- [ ] #15 hash-pin the Python tools (#12 merged 1 Dec, so this is unblocked).
 - [ ] Get PR #20 (Scorecard) reviewed.
-- [ ] #4 publish the v1 release tag the README promises; #5 and #9 overlap #12 and #13.
+- [ ] #4 publish v1.0.0 and move v1 to it (#7 merged; Actions are billing-locked so the Release workflow can't run; doing it by hand needs Tom's OK to force-move the v1 tag). #5 and #9 overlap #12 and #13.
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
 - 2026-12-01 01:14 Claude pipeline: confirmed all five open PRs have ready-to-merge reviews; pinned checkout/setup-python by SHA in the new workflows on #17 and #18 so #12's zizmor check passes whichever merges first; opened #20 for the Scorecard workflow (#11). Next: review #20. #15 waits on #12 merging; #4 needs Tom to merge #7 and run Release with 1.0.0.
+- 2026-12-01 01:50 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
