@@ -39,6 +39,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 01:38 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
 - 2026-12-01 01:53 Claude pipeline: opened #22 for #15 (pip-audit, pip-licenses, ruff and zizmor install from hash-locked requirements/ files with --require-hashes; Dependabot pip ecosystem added; old version inputs still work, unhashed with a warning). Reviewed #20 and fixed a bug (Scorecard's Docker container couldn't write to runner.temp, so results now go in the workspace); ready to merge. Next: review #22. #4 still needs Tom to publish v1.0.0 locally; Scorecard repo-token needs Tom.
 - 2026-12-01 02:03 Claude: Tom published v1.0.0 and moved v1 to main (88a701b); verified on GitHub. Tom set up the Scorecard token. Next: #20 is reviewed and ready; #15 is unblocked.
+- 2026-12-01 02:05 Claude: merged #20 (Scorecard) to main on Tom's go-ahead. v1/v1.0.0 predate it, so callers on @v1 get scorecard.yml only after the next release (1.1.0). Next: #15.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
