@@ -40,6 +40,10 @@ jobs:
           echo "${SHA256}  $RUNNER_TEMP/$tarball" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
+      - name: zizmor (workflow security audit)
+        run: |
+          pip install --quiet "zizmor==1.33.0"
+          zizmor --offline --format github .
 
   test:
     runs-on: ubuntu-latest
