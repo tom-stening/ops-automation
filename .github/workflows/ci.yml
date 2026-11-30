@@ -67,6 +67,8 @@ jobs:
           python scripts/polyglot_assess.py --json | python -m json.tool > /dev/null
           for c in weekly monthly quarterly; do python scripts/maintenance_issue.py "$c" > /dev/null; done
           python scripts/triage_emails.py --dry-run
+          python scripts/workflow_health.py --help > /dev/null
+          python scripts/fleet_adoption.py --help > /dev/null
           python scripts/actions_usage.py schedules
 
   # Warn on a PR that changes a workflow_call interface in a way that would

@@ -1,0 +1,48 @@
+# Project handoffs
+
+Running log of agent work on this repo: what was done, the evidence, and what is
+next. Newest entry first. Public repo: no private details, hostnames or account
+identifiers here.
+
+## Open work (30 Nov 2026)
+
+- Draft PRs waiting for review: #7 (release workflow and v1 tags), #12 (SHA pins and
+  zizmor), #13 (Actions minutes report). Pipeline PR: `claude/pipeline-ops-automation`.
+- Ready idea-feed items not yet taken: #10 local runs with
+  act, #11 OpenSSF Scorecard, #15 hash-pinned Python tools (touches the same lines
+  as #12, so best after it merges), #16 phone alert on failure.
+- CI waiting for next billing cycle: tests and ruff are run locally in each session.
+
+## Human decision pending
+
+- #16 phone alert: needs a notification service and a private topic or account
+  (for example ntfy.sh, self-hosted ntfy, or email only). Options: (a) ntfy.sh with a
+  private topic in a repo secret, (b) self-hosted ntfy, (c) skip and rely on the
+  monthly workflow-health report. Not started until chosen.
+
+## Log
+
+### 2026-11-30 22:18 AEDT: fleet adoption report (#6)
+
+- Added `scripts/fleet_adoption.py` (stdlib): reads each repo's `.github/workflows`
+  through the contents API (not code search, so private repos and fresh pushes count),
+  lists calls to the shared workflows with the pinned ref (main, branch, tag, SHA),
+  flags jobs whose `ops-ref` doesn't match the pin (only for workflows that take
+  `ops-ref`), and flags files named like a shared workflow that don't call it.
+- Added reusable `fleet-adoption.yml`, README entries, M-04 bullet, CI smoke run.
+- Evidence: unit tests 71 pass (12 new); ruff clean; live run against one public
+  repo of the account returned "no shared workflows" as expected.
+- Next: #11 OpenSSF Scorecard, or #10 local runs with act.
+
+### 2026-11-30 22:16 AEDT: scheduled workflow health (#14)
+
+- Added `scripts/workflow_health.py` (stdlib): lists each repo's workflows, reports
+  any in `disabled_inactivity`, flags scheduled workflows in public repos with no
+  push for 45+ days (days left before GitHub's 60-day cut-off), and re-enables with
+  `--enable`. Text, Markdown and JSON output.
+- Added reusable `workflow-health.yml`, README entries, monthly task M-04 (M-03 is
+  taken by #13), and a CI smoke run.
+- Evidence: `python -m unittest discover -s tests -t .` 59 pass (15 new);
+  `ruff check` and `ruff format --check` clean; live run against this repo
+  without a token returned no findings. actionlint not run in this session.
+- Next: #6 fleet adoption report.
