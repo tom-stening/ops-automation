@@ -25,7 +25,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 
 ## Outstanding work (one list, all sources)
 - [ ] Get PRs #7, #12, #13, #17 and #18 reviewed. (claimed: claude-pipeline, 2026-12-01)
-- [ ] #11 OpenSSF Scorecard workflow (needs a verified SHA or tag of ossf/scorecard-action).
+- [ ] #11 OpenSSF Scorecard workflow (needs a verified SHA or tag of ossf/scorecard-action). (claimed: claude-pipeline, 2026-12-01)
 - [ ] #15 hash-pin the Python tools (after #12 merges).
 - [ ] #4 publish the v1 release tag the README promises; #5 and #9 overlap #12 and #13.
 
