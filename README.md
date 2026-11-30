@@ -12,12 +12,15 @@ each calling repo.
 
 | Workflow | What it does | Suggested cadence | Caller permissions |
 | --- | --- | --- | --- |
-| [`triage-emails.yml`](.github/workflows/triage-emails.yml) | Files CI-failure emails (`emails/git_issues/unresolved/*.msg`) into `docs/KNOWN_ISSUES.md`, moves them to `in_progress/` and commits the result | Hourly and on push | `contents: write` |
+| [`triage-emails.yml`](.github/workflows/triage-emails.yml) | Files CI-failure emails (`emails/git_issues/unresolved/*.msg`) into `docs/KNOWN_ISSUES.md`, moves them to `in_progress/` and commits the result | Daily and on push | `contents: write` |
 | [`python-ci.yml`](.github/workflows/python-ci.yml) | Standard Python CI: install, lint, format check, type check and tests across several Python versions | Every push and PR | `contents: read` |
 | [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | Installs the Python project in a clean virtualenv, runs `pip-audit` on what was installed (task W-01) and lists each dependency's licence (Q-03) | Weekly | `contents: read` |
 | [`secret-scan.yml`](.github/workflows/secret-scan.yml) | Scans git history with gitleaks for committed credentials | Every push and PR, full history weekly | `contents: read` |
 | [`maintenance-reminder.yml`](.github/workflows/maintenance-reminder.yml) | Opens the period's checklist issue from [`MAINTENANCE_CADENCE.md`](docs/MAINTENANCE_CADENCE.md) | Monthly and quarterly | `contents: read`, `issues: write` |
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
+| [`workflow-health.yml`](.github/workflows/workflow-health.yml) | Reports scheduled workflows GitHub disabled for inactivity, and public repos close to the 60-day cut-off; can re-enable them | Monthly, from an active repo | `contents: read`, `actions: read` (`actions: write` to re-enable) |
+| [`fleet-adoption.yml`](.github/workflows/fleet-adoption.yml) | Lists which repos call the shared workflows and at what ref, `ops-ref` mismatches, and repos keeping their own copy | Monthly | `contents: read` |
+| [`notify-failure.yml`](.github/workflows/notify-failure.yml) | Phone alert through ntfy when a job fails. **Off by default**; see [`docs/ALERTS.md`](docs/ALERTS.md) | Last job, `if: failure()` | `contents: read` |
 
 ## Using them in a repo
 
@@ -71,6 +74,24 @@ nothing if an issue with the same title already exists, open or closed.
 `.github/polyglot-assessment.json` if present), `open-issue` (`true`; when false
 the report only goes to the job summary), `ops-ref`, `python-version`.
 
+**workflow-health.yml**: `owner` (check every repo of this account), `repos`
+(space-separated `owner/name`; default the calling repo), `stale-days` (`45`),
+`enable` (`false`), `fail-on` (`disabled`, `any` or `none`), `ops-ref`,
+`python-version`, and an optional `token` secret that can read the other repos'
+workflows. A quiet repo's own monthly job is disabled with everything else, so
+call it from a repo that stays active, or run the script locally.
+
+**fleet-adoption.yml**: `owner` (**required**), `strict` (`false`; fail on any
+mismatch or local copy), `ops-ref`, `python-version`, and an optional `token`
+secret with "Contents: read" on the account's repos (without it only public
+repos are read).
+
+**notify-failure.yml**: `enabled` (`false`; pass
+`${{ vars.OPS_NOTIFY_ENABLED == 'true' }}`), `detail` (`auto`, `link` or
+`minimal`), `server` (default ntfy.sh), `ops-ref`, `python-version`; secrets
+`ntfy-topic` and optional `ntfy-token`. Copy the job from
+[`examples/notify-failure.yml`](examples/notify-failure.yml).
+
 ### Versions
 
 Callers can use `@main` (always latest) or pin a release tag such as `v1`
@@ -78,6 +99,20 @@ for stability: change the ref after `@` in each `uses:` line **and** set
 `ops-ref: v1`, so the scripts come from the same release as the workflow.
 `v1` moves forward with backward-compatible changes; a breaking change to any
 input gets `v2`.
+
+Releases are cut by running the [`release.yml`](.github/workflows/release.yml)
+workflow from `main` (*Actions → Release → Run workflow*) with a version such
+as `1.0.0`. It creates the tag `v1.0.0`, moves `v1` to the same commit and
+publishes a GitHub release with generated notes. It refuses a version that is
+not newer than the last release, and a `1.x` release whose workflow inputs,
+outputs or secrets changed in a way that breaks callers (an input removed,
+renamed, retyped or newly required). CI flags such changes on pull requests.
+Check by hand with:
+
+```bash
+python scripts/release_check.py breaking          # changes since the latest release
+python scripts/release_check.py check-version 1.1.0
+```
 
 ## Scripts
 
@@ -89,8 +124,20 @@ OPS_REPO_ROOT=../RuleSet python scripts/triage_emails.py --dry-run
 python scripts/triage_emails.py --repo-root ../RuleSet resolve KI-011 --note "Fixed in #42"
 python scripts/polyglot_assess.py --repo-root ../RuleSet --hot-path-dir ruleset
 python scripts/maintenance_issue.py quarterly --format markdown
+python scripts/release_check.py breaking --base v1.0.0
 python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner my-user
+python scripts/workflow_health.py --owner my-user            # add --enable to switch them back on
+python scripts/fleet_adoption.py --owner my-user --format markdown
+python scripts/actions_usage.py schedules --repo-root ../RuleSet
+python scripts/actions_usage.py billing --user my-user
 ```
+
+`actions_usage.py` shows where Actions minutes go. `schedules` lists every
+`cron:` in a repo's workflows with its runs per month and flags any that run
+more than once a day (each run on a private repo bills at least a minute, even
+with nothing to do). `billing` reads the month's billing usage and lists
+minutes and cost by repository, with a month-end projection; its token needs
+the "Plan: read" account permission.
 
 `backup_repos.py` keeps a copy of every repository (all refs, plus issues,
 pull requests and releases as JSON) outside GitHub and proves each copy restores.
@@ -102,12 +149,25 @@ It runs on your own machine rather than in Actions; see
 ```bash
 python -m unittest discover -s tests -t .   # unit tests, no dependencies
 ruff check . && ruff format --check .        # lint (ruff 0.17)
+scripts/run_ci_locally.sh                    # ci.yml in Docker with act
+zizmor --offline .                           # workflow security audit (pip install zizmor)
 ```
 
+When Actions minutes run out, run CI locally before merging: see
+[`docs/LOCAL_CI.md`](docs/LOCAL_CI.md).
+
 CI ([`ci.yml`](.github/workflows/ci.yml)) runs the tests on Python 3.11 to 3.13,
-ruff, actionlint, and calls the shared python-ci, secret-scan, polyglot and dependency-audit
-workflows on this repo the way a calling repo would. Dependabot keeps the
-actions up to date.
+ruff, actionlint, [zizmor](https://docs.zizmor.sh/) and calls the shared python-ci,
+secret-scan, polyglot and dependency-audit workflows on this repo the way a
+calling repo would.
+
+Every repo runs these workflows, so the actions they use are pinned to a full
+commit SHA with the version in a comment (`actions/checkout@<sha> # v5.1.0`).
+A moved or hijacked tag upstream then can't change what runs. Dependabot
+updates the SHA and the comment together, after a 7-day cooldown. zizmor fails
+CI on an unpinned action, template injection, over-broad permissions and
+similar mistakes; deliberate exceptions carry a `# zizmor: ignore[...]` comment
+saying why, and repo-wide settings live in [`.github/zizmor.yml`](.github/zizmor.yml).
 
 ## Related repos
 

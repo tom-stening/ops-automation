@@ -1,0 +1,82 @@
+name: Failure alert (shared)
+
+# Reusable workflow. Sends a push notification through ntfy when a calling
+# workflow fails. OFF BY DEFAULT: it sends nothing unless `enabled` is true
+# and the `ntfy-topic` secret is set. See docs/ALERTS.md to switch it on.
+#
+# The alert names only the repository, the workflow and a link to the run,
+# and for a private repository not even that. It never sends
+# logs, commit messages, branch names or author details.
+
+on:
+  workflow_call:
+    inputs:
+      enabled:
+        description: "Send alerts. Pass vars.OPS_NOTIFY_ENABLED == 'true' so a repo variable switches it."
+        type: boolean
+        default: false
+      detail:
+        description: "auto (link only for a known public repo), link (never for a known private repo), or minimal"
+        type: string
+        default: auto
+      server:
+        description: "ntfy server URL (https). Default https://ntfy.sh"
+        type: string
+        default: ""
+      ops-ref:
+        description: "Branch or tag of ops-automation whose scripts to run. Match the ref after @ in your 'uses:' line."
+        type: string
+        default: main
+      python-version:
+        type: string
+        default: "3.12"
+    secrets:
+      ntfy-topic:
+        description: "Private ntfy topic name (acts as the channel's password)"
+        required: false
+      ntfy-token:
+        description: "ntfy access token, only for a server that requires sign-in"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout ops-automation scripts
+        if: inputs.enabled
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: tom-stening/ops-automation
+          ref: ${{ inputs.ops-ref }}
+          path: .ops-automation
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        if: inputs.enabled
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Send the alert
+        if: inputs.enabled
+        env:
+          OPS_NOTIFY_ENABLED: ${{ inputs.enabled }}
+          NTFY_TOPIC: ${{ secrets.ntfy-topic }}
+          NTFY_TOKEN: ${{ secrets.ntfy-token }}
+          NTFY_SERVER: ${{ inputs.server }}
+          DETAIL: ${{ inputs.detail }}
+          REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # Empty for scheduled runs, whose event carries no repository details.
+          VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          python .ops-automation/scripts/notify_failure.py --detail "$DETAIL" \
+            --repo "$REPO" --workflow "$WORKFLOW" --run-url "$RUN_URL" --visibility "$VISIBILITY"
+
+      - name: Alerts switched off
+        if: ${{ !inputs.enabled }}
+        run: echo "Failure alerts are off (set the OPS_NOTIFY_ENABLED repo variable to true to turn them on)." >> "$GITHUB_STEP_SUMMARY"
