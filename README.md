@@ -118,7 +118,11 @@ It runs on your own machine rather than in Actions; see
 ```bash
 python -m unittest discover -s tests -t .   # unit tests, no dependencies
 ruff check . && ruff format --check .        # lint (ruff 0.17)
+scripts/run_ci_locally.sh                    # ci.yml in Docker with act
 ```
+
+When Actions minutes run out, run CI locally before merging: see
+[`docs/LOCAL_CI.md`](docs/LOCAL_CI.md).
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) runs the tests on Python 3.11 to 3.13,
 ruff, actionlint, and calls the shared python-ci, secret-scan, polyglot and dependency-audit

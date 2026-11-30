@@ -7,9 +7,9 @@ identifiers here.
 ## Open work (30 Nov 2026)
 
 - Draft PRs waiting for review: #7 (release workflow and v1 tags), #12 (SHA pins and
-  zizmor), #13 (Actions minutes report). Pipeline PR: `claude/pipeline-ops-automation`.
-- Ready idea-feed items not yet taken: #10 local runs with
-  act, #11 OpenSSF Scorecard, #15 hash-pinned Python tools (touches the same lines
+  zizmor), #13 (Actions minutes report). Pipeline PRs: `claude/pipeline-ops-automation` (at its size cap) and
+  `claude/pipeline-ops-automation-2`, stacked on it.
+- Ready idea-feed items not yet taken: #11 OpenSSF Scorecard, #15 hash-pinned Python tools (touches the same lines
   as #12, so best after it merges), #16 phone alert on failure.
 - CI waiting for next billing cycle: tests and ruff are run locally in each session.
 
@@ -21,6 +21,18 @@ identifiers here.
   monthly workflow-health report. Not started until chosen.
 
 ## Log
+
+### 2026-11-30 22:20 AEDT: run CI locally with act (#10)
+
+- Added `scripts/run_ci_locally.sh` (runs `ci.yml` jobs with act; lint and test by
+  default, `--all`, named jobs, `--dry-run`; token passed through the environment),
+  `.actrc` (runner image, amd64, offline action cache) and `docs/LOCAL_CI.md` with
+  which jobs work locally and why the self-call jobs need the commit pushed first.
+- Evidence: unit tests 75 pass (4 new, including a check that every job the script
+  knows exists in `ci.yml`); `bash -n` and ruff clean. act itself not run here (no
+  Docker in this session).
+- Next: #11 OpenSSF Scorecard (needs a pinned scorecard-action release checked
+  against its repo), #15 after #12 merges.
 
 ### 2026-11-30 22:18 AEDT: fleet adoption report (#6)
 
