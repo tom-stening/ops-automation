@@ -6,7 +6,7 @@ Repo: tom-stening/ops-automation. This file was started on branch claude/agent-w
 
 ## Value hierarchy (resource priority)
 
-This project is **tier C (Maintain), position 12 of 24**, score 51/100 (value 1, strategic 4, readiness 3, cheapness 5).
+This project is **tier C (Maintain), position 12 of 28**, score 51/100 (value 1, strategic 4, readiness 3, cheapness 5).
 What that means: works and chains at green only, verify-only at amber, paused at red; 10% of CI minutes shared across tier C.
 Higher tiers go first for Thomas-Desktop/WSL and the GPU; a lower tier never stops a running job but yields its place in the queue.
 Source of truth: tom-stening/agent_coordinator `resources/hierarchy.json` and `ResourcePlan.md` (Thomas can reorder it).
