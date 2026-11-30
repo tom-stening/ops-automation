@@ -62,6 +62,19 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 
 - Run `scripts/backup_repos.py` and copy the new set to the second location (see `docs/BACKUP.md`).
 
+### M-03 — Actions Minutes Review
+
+- Run `python scripts/actions_usage.py billing --user <account>` and check the
+  month-end projection against the plan's included minutes.
+- Run `python scripts/actions_usage.py schedules` in each repo with the highest
+  usage, and move any schedule that runs more than daily to a push or daily trigger.
+
+### M-04 — Scheduled Workflow Health and Adoption
+
+- Run `scripts/workflow_health.py --owner <account>` (or the shared `workflow-health.yml` from an active repo).
+- Re-enable any workflow GitHub disabled for inactivity (`--enable`), and push to any public repo the report lists as at risk.
+- Run `scripts/fleet_adoption.py --owner <account>` and fix any `ops-ref` mismatch or local copy of a shared workflow.
+
 ---
 
 ## Quarterly Tasks

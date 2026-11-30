@@ -7,7 +7,7 @@ name: Ops
 
 on:
   schedule:
-    - cron: "0 * * * *"         # hourly: email triage
+    - cron: "0 20 * * *"        # daily (06:00 AEST): email triage; new emails also trigger it on push
     - cron: "0 21 * * 0"        # weekly (Mon 07:00 AEST): dependency audit
     - cron: "0 22 1 * *"        # monthly (2nd, 08:00 AEST): maintenance checklist
     - cron: "0 9 1 1,4,7,10 *"  # quarterly: polyglot assessment + quarterly checklist
@@ -18,7 +18,7 @@ on:
 
 jobs:
   triage-emails:
-    if: github.event_name != 'schedule' || github.event.schedule == '0 * * * *'
+    if: github.event_name != 'schedule' || github.event.schedule == '0 20 * * *'
     uses: tom-stening/ops-automation/.github/workflows/triage-emails.yml@main
     permissions:
       contents: write
