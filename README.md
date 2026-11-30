@@ -18,6 +18,7 @@ each calling repo.
 | [`secret-scan.yml`](.github/workflows/secret-scan.yml) | Scans git history with gitleaks for committed credentials | Every push and PR, full history weekly | `contents: read` |
 | [`maintenance-reminder.yml`](.github/workflows/maintenance-reminder.yml) | Opens the period's checklist issue from [`MAINTENANCE_CADENCE.md`](docs/MAINTENANCE_CADENCE.md) | Monthly and quarterly | `contents: read`, `issues: write` |
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
+| [`scorecard.yml`](.github/workflows/scorecard.yml) | Runs OpenSSF Scorecard on the repo's settings (branch protection, token permissions, pinned actions, reviews) and lists the lowest checks with how to fix each; can open one issue when the score is under a target | Quarterly (Q-01) | `contents: read`, `actions: read`, `issues: write` |
 
 ## Using them in a repo
 
@@ -71,6 +72,14 @@ nothing if an issue with the same title already exists, open or closed.
 `.github/polyglot-assessment.json` if present), `open-issue` (`true`; when false
 the report only goes to the job summary), `ops-ref`, `python-version`.
 
+**scorecard.yml**: `min-score` (default `0`: never open an issue; e.g. `7`
+opens or updates one open issue while the score is under 7), `lowest` (`5`
+checks listed), `labels` (`maintenance,security`), `ops-ref`, `python-version`.
+Optional secret `repo-token`: a read-only token that can see branch protection;
+with the default `GITHUB_TOKEN` the Branch-Protection check shows as not scored.
+Results stay in the run; nothing is published to the Scorecard API. Output
+`score`.
+
 ### Versions
 
 Callers can use `@main` (always latest) or pin a release tag such as `v1`
@@ -89,6 +98,7 @@ OPS_REPO_ROOT=../RuleSet python scripts/triage_emails.py --dry-run
 python scripts/triage_emails.py --repo-root ../RuleSet resolve KI-011 --note "Fixed in #42"
 python scripts/polyglot_assess.py --repo-root ../RuleSet --hot-path-dir ruleset
 python scripts/maintenance_issue.py quarterly --format markdown
+python scripts/scorecard_report.py scorecard.json --lowest 5 --min-score 7
 python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner my-user
 ```
 
