@@ -58,3 +58,13 @@ jobs:
     permissions:
       contents: read
       issues: write
+
+  scorecard:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 9 1 1,4,7,10 *'
+    uses: tom-stening/ops-automation/.github/workflows/scorecard.yml@main
+    # with:
+    #   min-score: 7   # open or update an issue while the score is under 7
+    permissions:
+      contents: read
+      actions: read
+      issues: write
