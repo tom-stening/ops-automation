@@ -66,10 +66,13 @@ jobs:
           path: .ops-automation
           persist-credentials: false
 
+      # scorecard-action is a Docker action: inside its container only the
+      # workspace is mounted at its usual place (runner.temp is not), so the
+      # result goes in the workspace, relative to the container's working dir.
       - name: Run Scorecard
         uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
         with:
-          results_file: ${{ runner.temp }}/scorecard.json
+          results_file: .scorecard-results.json
           results_format: json
           repo_token: ${{ secrets.repo-token || github.token }}
           publish_results: false
@@ -84,7 +87,7 @@ jobs:
           LOWEST: ${{ inputs.lowest }}
           MIN_SCORE: ${{ inputs.min-score }}
         run: |
-          python .ops-automation/scripts/scorecard_report.py "$RUNNER_TEMP/scorecard.json" \
+          python .ops-automation/scripts/scorecard_report.py "$GITHUB_WORKSPACE/.scorecard-results.json" \
             --lowest "$LOWEST" --min-score "$MIN_SCORE" --json > "$RUNNER_TEMP/report.json"
           python - "$RUNNER_TEMP/report.json" "$RUNNER_TEMP" <<'PY'
           import json, os, sys
