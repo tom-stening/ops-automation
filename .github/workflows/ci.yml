@@ -69,6 +69,7 @@ jobs:
           python scripts/triage_emails.py --dry-run
           python scripts/workflow_health.py --help > /dev/null
           python scripts/fleet_adoption.py --help > /dev/null
+          python scripts/notify_failure.py   # alerts are off by default: must send nothing
           python scripts/actions_usage.py schedules
 
   # Warn on a PR that changes a workflow_call interface in a way that would

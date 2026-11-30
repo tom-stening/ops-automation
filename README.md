@@ -20,6 +20,7 @@ each calling repo.
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
 | [`workflow-health.yml`](.github/workflows/workflow-health.yml) | Reports scheduled workflows GitHub disabled for inactivity, and public repos close to the 60-day cut-off; can re-enable them | Monthly, from an active repo | `contents: read`, `actions: read` (`actions: write` to re-enable) |
 | [`fleet-adoption.yml`](.github/workflows/fleet-adoption.yml) | Lists which repos call the shared workflows and at what ref, `ops-ref` mismatches, and repos keeping their own copy | Monthly | `contents: read` |
+| [`notify-failure.yml`](.github/workflows/notify-failure.yml) | Phone alert through ntfy when a job fails. **Off by default**; see [`docs/ALERTS.md`](docs/ALERTS.md) | Last job, `if: failure()` | `contents: read` |
 
 ## Using them in a repo
 
@@ -85,6 +86,12 @@ mismatch or local copy), `ops-ref`, `python-version`, and an optional `token`
 secret with "Contents: read" on the account's repos (without it only public
 repos are read).
 
+**notify-failure.yml**: `enabled` (`false`; pass
+`${{ vars.OPS_NOTIFY_ENABLED == 'true' }}`), `detail` (`auto`, `link` or
+`minimal`), `server` (default ntfy.sh), `ops-ref`, `python-version`; secrets
+`ntfy-topic` and optional `ntfy-token`. Copy the job from
+[`examples/notify-failure.yml`](examples/notify-failure.yml).
+
 ### Versions
 
 Callers can use `@main` (always latest) or pin a release tag such as `v1`
@@ -142,8 +149,12 @@ It runs on your own machine rather than in Actions; see
 ```bash
 python -m unittest discover -s tests -t .   # unit tests, no dependencies
 ruff check . && ruff format --check .        # lint (ruff 0.17)
+scripts/run_ci_locally.sh                    # ci.yml in Docker with act
 zizmor --offline .                           # workflow security audit (pip install zizmor)
 ```
+
+When Actions minutes run out, run CI locally before merging: see
+[`docs/LOCAL_CI.md`](docs/LOCAL_CI.md).
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) runs the tests on Python 3.11 to 3.13,
 ruff, actionlint, [zizmor](https://docs.zizmor.sh/) and calls the shared python-ci,
