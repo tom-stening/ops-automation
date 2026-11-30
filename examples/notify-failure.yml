@@ -1,0 +1,16 @@
+# Add this job to the end of a workflow (for example .github/workflows/ops.yml)
+# to get a phone alert when any other job in it fails. List the jobs it should
+# watch under "needs". Off until the repo variable OPS_NOTIFY_ENABLED is "true"
+# and the NTFY_TOPIC secret is set: see docs/ALERTS.md in ops-automation.
+
+  notify-failure:
+    needs: [dependency-audit, monthly-checklist]   # the jobs to watch
+    if: ${{ failure() && vars.OPS_NOTIFY_ENABLED == 'true' }}
+    uses: tom-stening/ops-automation/.github/workflows/notify-failure.yml@main
+    with:
+      enabled: ${{ vars.OPS_NOTIFY_ENABLED == 'true' }}
+      # detail: link   # scheduled runs default to a minimal alert; "link" adds repo, workflow and run link
+    secrets:
+      ntfy-topic: ${{ secrets.NTFY_TOPIC }}
+    permissions:
+      contents: read

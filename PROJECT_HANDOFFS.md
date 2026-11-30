@@ -10,17 +10,28 @@ identifiers here.
   zizmor), #13 (Actions minutes report). Pipeline PRs: `claude/pipeline-ops-automation` (at its size cap) and
   `claude/pipeline-ops-automation-2`, stacked on it.
 - Ready idea-feed items not yet taken: #11 OpenSSF Scorecard, #15 hash-pinned Python tools (touches the same lines
-  as #12, so best after it merges), #16 phone alert on failure.
+  as #12, so best after it merges).
 - CI waiting for next billing cycle: tests and ruff are run locally in each session.
 
 ## Human decision pending
 
-- #16 phone alert: needs a notification service and a private topic or account
-  (for example ntfy.sh, self-hosted ntfy, or email only). Options: (a) ntfy.sh with a
-  private topic in a repo secret, (b) self-hosted ntfy, (c) skip and rely on the
-  monthly workflow-health report. Not started until chosen.
+- None open. #16 alerts were built off by default (30 Nov); turning them on is
+  Tom's step (install the ntfy app, set the topic secret and repo variable).
 
 ## Log
+
+### 2026-11-30 22:22 AEDT: phone alerts on failure, off by default (#16)
+
+- Decided 30 Nov: ntfy.sh with a private topic, behind a switch that is off by
+  default; no private data in alerts.
+- Added `scripts/notify_failure.py` (stdlib POST; sends nothing unless enabled and a
+  topic is set; topic never printed; text cleaned, https only), reusable
+  `notify-failure.yml`, `examples/notify-failure.yml`, `docs/ALERTS.md` with the
+  steps to turn it on. Alerts name only repo, workflow and run link, and only for a
+  repo known to be public; otherwise "A workflow run failed. Check GitHub Actions."
+- Evidence: unit tests 84 pass (9 new); ruff clean; YAML parses. Nothing was sent to
+  ntfy from this session.
+- Next: #11 Scorecard (needs a verified scorecard-action release), #15 after #12.
 
 ### 2026-11-30 22:20 AEDT: run CI locally with act (#10)
 

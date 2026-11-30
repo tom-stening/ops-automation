@@ -20,6 +20,7 @@ each calling repo.
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
 | [`workflow-health.yml`](.github/workflows/workflow-health.yml) | Reports scheduled workflows GitHub disabled for inactivity, and public repos close to the 60-day cut-off; can re-enable them | Monthly, from an active repo | `contents: read`, `actions: read` (`actions: write` to re-enable) |
 | [`fleet-adoption.yml`](.github/workflows/fleet-adoption.yml) | Lists which repos call the shared workflows and at what ref, `ops-ref` mismatches, and repos keeping their own copy | Monthly | `contents: read` |
+| [`notify-failure.yml`](.github/workflows/notify-failure.yml) | Phone alert through ntfy when a job fails. **Off by default**; see [`docs/ALERTS.md`](docs/ALERTS.md) | Last job, `if: failure()` | `contents: read` |
 
 ## Using them in a repo
 
@@ -84,6 +85,12 @@ call it from a repo that stays active, or run the script locally.
 mismatch or local copy), `ops-ref`, `python-version`, and an optional `token`
 secret with "Contents: read" on the account's repos (without it only public
 repos are read).
+
+**notify-failure.yml**: `enabled` (`false`; pass
+`${{ vars.OPS_NOTIFY_ENABLED == 'true' }}`), `detail` (`auto`, `link` or
+`minimal`), `server` (default ntfy.sh), `ops-ref`, `python-version`; secrets
+`ntfy-topic` and optional `ntfy-token`. Copy the job from
+[`examples/notify-failure.yml`](examples/notify-failure.yml).
 
 ### Versions
 

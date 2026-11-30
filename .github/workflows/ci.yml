@@ -65,6 +65,7 @@ jobs:
           python scripts/triage_emails.py --dry-run
           python scripts/workflow_health.py --help > /dev/null
           python scripts/fleet_adoption.py --help > /dev/null
+          python scripts/notify_failure.py   # alerts are off by default: must send nothing
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:
