@@ -91,6 +91,13 @@ jobs:
             echo "::warning title=Breaking interface change::Merging this needs a new major release. See the job summary."
           fi
           { echo "### Workflow interface vs latest release"; echo; cat "$RUNNER_TEMP/compat.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Unreleased changes on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if version=$(python scripts/release_check.py next 2> "$RUNNER_TEMP/next.txt"); then
+            echo "::notice title=Unreleased changes::Callers pinned to @v1 don't have these yet. Run Actions > Release (suggested v$version)."
+            { echo "### Unreleased since the last release"; echo; cat "$RUNNER_TEMP/next.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:

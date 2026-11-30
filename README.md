@@ -110,9 +110,14 @@ for stability: change the ref after `@` in each `uses:` line **and** set
 input gets `v2`.
 
 Releases are cut by running the [`release.yml`](.github/workflows/release.yml)
-workflow from `main` (*Actions → Release → Run workflow*) with a version such
-as `1.0.0`. It creates the tag `v1.0.0`, moves `v1` to the same commit and
-publishes a GitHub release with generated notes. It refuses a version that is
+workflow from `main` (*Actions → Release → Run workflow*). Leave the version
+empty and it picks one from the changes since the last release: a minor
+release (`1.1.0`) for a new workflow, input, output, secret or script, a patch
+otherwise, and a new major for a breaking change. Tick *dry run* to see the
+version and reasons without releasing. It creates the tag `v1.1.0`, moves `v1`
+to the same commit and publishes a GitHub release with generated notes.
+Until then, callers on `@v1` don't get what has merged to `main`; CI on
+`main` posts a notice with the suggested version whenever that is the case. It refuses a version that is
 not newer than the last release, and a `1.x` release whose workflow inputs,
 outputs or secrets changed in a way that breaks callers (an input removed,
 renamed, retyped or newly required). CI flags such changes on pull requests.
@@ -121,6 +126,7 @@ Check by hand with:
 ```bash
 python scripts/release_check.py breaking          # changes since the latest release
 python scripts/release_check.py check-version 1.1.0
+python scripts/release_check.py next              # suggested next version and why
 ```
 
 ## Scripts
