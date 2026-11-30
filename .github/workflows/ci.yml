@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
       - name: ruff
         run: |
-          pip install --quiet "ruff==0.17.5"
+          pip install --quiet --require-hashes --no-deps --only-binary=:all: -r requirements/ci-tools.txt
           ruff check .
           ruff format --check .
       - name: actionlint (checksum-verified)
@@ -42,7 +42,6 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
       - name: zizmor (workflow security audit)
         run: |
-          pip install --quiet "zizmor==1.33.0"
           zizmor --offline --format github .
 
   test:
@@ -115,6 +114,7 @@ jobs:
       install-command: pip install -r requirements.txt
       fail-on-vulnerability: false
       licence-fail-on: AGPL
+      ops-ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
   self-python-ci:
     uses: ./.github/workflows/python-ci.yml

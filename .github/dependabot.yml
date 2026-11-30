@@ -12,3 +12,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # The hash-locked Python tools in requirements/ (see requirements/README.md).
+  - package-ecosystem: pip
+    directory: /requirements
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      python-tools:
+        patterns: ["*"]
