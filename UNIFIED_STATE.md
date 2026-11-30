@@ -27,7 +27,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 ## Outstanding work (one list, all sources)
 - [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merged 1 Dec on Tom's go-ahead (squash, in that order).
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
-- [ ] #15 hash-pin the Python tools (#12 merged 1 Dec, so this is unblocked).
+- [ ] #15 hash-pin the Python tools (#12 merged 1 Dec, so this is unblocked). (claimed: claude-pipeline, 2026-12-01)
 - [ ] Get PR #20 (Scorecard) reviewed.
 - [ ] #4 publish v1.0.0 and move v1 to it (#7 merged; Actions are billing-locked so the Release workflow can't run; Tom approved doing it by hand on 1 Dec, but cloud sessions cannot push tags or create releases, so Tom runs it locally or waits for Actions). #5 and #9 overlap #12 and #13.
 
