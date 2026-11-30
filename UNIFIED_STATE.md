@@ -27,8 +27,9 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 ## Outstanding work (one list, all sources)
 - [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merged 1 Dec on Tom's go-ahead (squash, in that order).
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
-- [ ] #15 hash-pin the Python tools (#12 merged 1 Dec, so this is unblocked). (claimed: claude-pipeline, 2026-12-01)
-- [ ] Get PR #20 (Scorecard) reviewed.
+- [x] #15 hash-pin the Python tools: PR #22 (https://github.com/tom-stening/ops-automation/pull/22).
+- [ ] Get PR #22 (hash-pinned Python tools) reviewed.
+- [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [ ] #4 publish v1.0.0 and move v1 to it (#7 merged; Actions are billing-locked so the Release workflow can't run; Tom approved doing it by hand on 1 Dec, but cloud sessions cannot push tags or create releases, so Tom runs it locally or waits for Actions). #5 and #9 overlap #12 and #13.
 
 ## Handoffs
@@ -36,6 +37,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
 - 2026-12-01 01:14 Claude pipeline: confirmed all five open PRs have ready-to-merge reviews; pinned checkout/setup-python by SHA in the new workflows on #17 and #18 so #12's zizmor check passes whichever merges first; opened #20 for the Scorecard workflow (#11). Next: review #20. #15 waits on #12 merging; #4 needs Tom to merge #7 and run Release with 1.0.0.
 - 2026-12-01 01:38 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
+- 2026-12-01 01:53 Claude pipeline: opened #22 for #15 (pip-audit, pip-licenses, ruff and zizmor install from hash-locked requirements/ files with --require-hashes; Dependabot pip ecosystem added; old version inputs still work, unhashed with a warning). Reviewed #20 and fixed a bug (Scorecard's Docker container couldn't write to runner.temp, so results now go in the workspace); ready to merge. Next: review #22. #4 still needs Tom to publish v1.0.0 locally; Scorecard repo-token needs Tom.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
