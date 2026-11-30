@@ -35,7 +35,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
 - 2026-12-01 01:14 Claude pipeline: confirmed all five open PRs have ready-to-merge reviews; pinned checkout/setup-python by SHA in the new workflows on #17 and #18 so #12's zizmor check passes whichever merges first; opened #20 for the Scorecard workflow (#11). Next: review #20. #15 waits on #12 merging; #4 needs Tom to merge #7 and run Release with 1.0.0.
-- 2026-12-01 01:50 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
+- 2026-12-01 01:38 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
