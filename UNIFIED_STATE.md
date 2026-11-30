@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 30 Nov 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 1 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -24,14 +24,16 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - Phone alerts are built but off by default; turning them on is Tom's step (coordinator, 30 Nov).
 
 ## Outstanding work (one list, all sources)
-- [ ] Get PRs #7, #12, #13, #17 and #18 reviewed. (claimed: claude-pipeline, 2026-12-01)
-- [ ] #11 OpenSSF Scorecard workflow (needs a verified SHA or tag of ossf/scorecard-action). (claimed: claude-pipeline, 2026-12-01)
+- [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merging is Tom's step.
+- [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
 - [ ] #15 hash-pin the Python tools (after #12 merges).
+- [ ] Get PR #20 (Scorecard) reviewed.
 - [ ] #4 publish the v1 release tag the README promises; #5 and #9 overlap #12 and #13.
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
+- 2026-12-01 01:40 Claude pipeline: confirmed all five open PRs have ready-to-merge reviews; pinned checkout/setup-python by SHA in the new workflows on #17 and #18 so #12's zizmor check passes whichever merges first; opened #20 for the Scorecard workflow (#11). Next: review #20. #15 waits on #12 merging; #4 needs Tom to merge #7 and run Release with 1.0.0.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
