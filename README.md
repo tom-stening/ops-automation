@@ -18,6 +18,7 @@ each calling repo.
 | [`secret-scan.yml`](.github/workflows/secret-scan.yml) | Scans git history with gitleaks for committed credentials | Every push and PR, full history weekly | `contents: read` |
 | [`maintenance-reminder.yml`](.github/workflows/maintenance-reminder.yml) | Opens the period's checklist issue from [`MAINTENANCE_CADENCE.md`](docs/MAINTENANCE_CADENCE.md) | Monthly and quarterly | `contents: read`, `issues: write` |
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
+| [`workflow-health.yml`](.github/workflows/workflow-health.yml) | Reports scheduled workflows GitHub disabled for inactivity, and public repos close to the 60-day cut-off; can re-enable them | Monthly, from an active repo | `contents: read`, `actions: read` (`actions: write` to re-enable) |
 
 ## Using them in a repo
 
@@ -71,6 +72,13 @@ nothing if an issue with the same title already exists, open or closed.
 `.github/polyglot-assessment.json` if present), `open-issue` (`true`; when false
 the report only goes to the job summary), `ops-ref`, `python-version`.
 
+**workflow-health.yml**: `owner` (check every repo of this account), `repos`
+(space-separated `owner/name`; default the calling repo), `stale-days` (`45`),
+`enable` (`false`), `fail-on` (`disabled`, `any` or `none`), `ops-ref`,
+`python-version`, and an optional `token` secret that can read the other repos'
+workflows. A quiet repo's own monthly job is disabled with everything else, so
+call it from a repo that stays active, or run the script locally.
+
 ### Versions
 
 Callers can use `@main` (always latest) or pin a release tag such as `v1`
@@ -90,6 +98,7 @@ python scripts/triage_emails.py --repo-root ../RuleSet resolve KI-011 --note "Fi
 python scripts/polyglot_assess.py --repo-root ../RuleSet --hot-path-dir ruleset
 python scripts/maintenance_issue.py quarterly --format markdown
 python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner my-user
+python scripts/workflow_health.py --owner my-user            # add --enable to switch them back on
 ```
 
 `backup_repos.py` keeps a copy of every repository (all refs, plus issues,
