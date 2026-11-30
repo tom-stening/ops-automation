@@ -1,0 +1,129 @@
+name: OpenSSF Scorecard (shared)
+
+# Reusable workflow. Runs OpenSSF Scorecard on the calling repo and writes the
+# score and the lowest checks (with how to fix each) to the job summary.
+# Optionally opens, or updates, one issue when the score is under a target.
+# Results are not published to the public Scorecard API.
+#
+# Scorecard checks the repo's settings and history, not just its files:
+# branch protection, token permissions, pinned actions, code review, signed
+# releases, Dependabot and more. See
+# https://github.com/ossf/scorecard/blob/main/docs/checks.md
+
+on:
+  workflow_call:
+    inputs:
+      min-score:
+        description: "Open or update an issue when the score is under this (0 to 10). 0 means never open one."
+        type: number
+        default: 0
+      lowest:
+        description: "How many low-scoring checks to list"
+        type: number
+        default: 5
+      labels:
+        description: "Comma-separated labels for the issue (created if missing)"
+        type: string
+        default: "maintenance,security"
+      ops-ref:
+        description: "Branch or tag of ops-automation whose scripts to run. Match the ref after @ in your 'uses:' line."
+        type: string
+        default: main
+      python-version:
+        type: string
+        default: "3.12"
+    secrets:
+      repo-token:
+        description: "Optional read-only token with admin read, so Branch-Protection can be scored. Default: GITHUB_TOKEN."
+        required: false
+    outputs:
+      score:
+        description: "Overall score, or empty when Scorecard could not score the repo"
+        value: ${{ jobs.scorecard.outputs.score }}
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      score: ${{ steps.report.outputs.score }}
+    steps:
+      - name: Checkout calling repo
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Checkout ops-automation scripts
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: tom-stening/ops-automation
+          ref: ${{ inputs.ops-ref }}
+          path: .ops-automation
+          persist-credentials: false
+
+      # scorecard-action is a Docker action: inside its container only the
+      # workspace is mounted at its usual place (runner.temp is not), so the
+      # result goes in the workspace, relative to the container's working dir.
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
+        with:
+          results_file: .scorecard-results.json
+          results_format: json
+          repo_token: ${{ secrets.repo-token || github.token }}
+          publish_results: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Write the report
+        id: report
+        env:
+          LOWEST: ${{ inputs.lowest }}
+          MIN_SCORE: ${{ inputs.min-score }}
+        run: |
+          python .ops-automation/scripts/scorecard_report.py "$GITHUB_WORKSPACE/.scorecard-results.json" \
+            --lowest "$LOWEST" --min-score "$MIN_SCORE" --json > "$RUNNER_TEMP/report.json"
+          python - "$RUNNER_TEMP/report.json" "$RUNNER_TEMP" <<'PY'
+          import json, os, sys
+          d = json.load(open(sys.argv[1]))
+          tmp = sys.argv[2]
+          open(os.path.join(tmp, "body.md"), "w").write(d["body"])
+          open(os.path.join(tmp, "title.txt"), "w").write(d["title"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"score={'' if d['score'] is None else d['score']}\n")
+              out.write(f"below={'true' if d['below'] else 'false'}\n")
+          PY
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the issue
+        if: steps.report.outputs.below == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LABELS: ${{ inputs.labels }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE=$(cat "$RUNNER_TEMP/title.txt")
+          printf '\n_From [this run](%s)._\n' "$RUN_URL" >> "$RUNNER_TEMP/body.md"
+          EXISTING=$(gh issue list --state open --limit 20 --search "\"${TITLE}\" in:title" --json title,number \
+            | python -c 'import json,sys; t=sys.argv[1]; print(next((str(i["number"]) for i in json.load(sys.stdin) if i["title"]==t), ""))' "$TITLE")
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated issue #$EXISTING"
+            exit 0
+          fi
+          args=(--title "$TITLE" --body-file "$RUNNER_TEMP/body.md")
+          IFS=',' read -ra label_list <<< "$LABELS"
+          for label in "${label_list[@]}"; do
+            label=$(echo "$label" | xargs)
+            [ -z "$label" ] && continue
+            gh label create "$label" --color FBCA04 2>/dev/null || true
+            args+=(--label "$label")
+          done
+          gh issue create "${args[@]}"
