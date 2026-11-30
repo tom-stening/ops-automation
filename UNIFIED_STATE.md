@@ -1,0 +1,38 @@
+# Unified state: ops-automation
+
+Last updated 30 Nov 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+
+Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
+
+## Goal
+Shared GitHub Actions workflows and scripts for the upkeep of every repo in the business, so one fix reaches all of them.
+
+## What has been done (everywhere)
+- Codex: one 26 Nov setup chat that only states the repository and checkout; no other Codex work found in the full history pass.
+- Gemini: nothing project-specific.
+- ChatGPT: nothing project-specific.
+- Claude: Pipeline PRs #17 (scheduled workflow health and fleet adoption reports, issues #14 and #6) and #18 (run CI locally with act, #10; phone alerts via ntfy, #16, off by default). Idea-feed PRs #7, #12, #13 are open.
+
+## Decisions already made
+- Phone alerts are built but off by default; turning them on is Tom's step (coordinator, 30 Nov).
+
+## Outstanding work (one list, all sources)
+- [ ] Get PRs #7, #12, #13, #17 and #18 reviewed.
+- [ ] #11 OpenSSF Scorecard workflow (needs a verified SHA or tag of ossf/scorecard-action).
+- [ ] #15 hash-pin the Python tools (after #12 merges).
+- [ ] #4 publish the v1 release tag the README promises; #5 and #9 overlap #12 and #13.
+
+## Handoffs
+One dated line per pass, newest last: who, what changed, what comes next.
+- 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
+
+## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
+This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
+- Where: UNIFIED_STATE.md at the repo root, on branch claude/agent-work-import until Tom merges that PR, then on main. Agents without repo access get a copy relayed by the coordinator.
+- Claim: add "(claimed: <agent>, <YYYY-MM-DD>)" to the item's checkbox line and push that change before starting. Don't start an item someone else has claimed.
+- Stale: a claim with no commit in 48 hours is stale, and anyone may take it over.
+- Finish or stop: tick the item (with the PR or commit) or release the claim, and add a dated line under "Handoffs" saying what changed and what comes next. Add any new items the work uncovered.
+- Summarise other providers' chats in your own words. Never paste transcripts, credentials, or private, health or financial content.
+
+## Standing rules
+No merges to main. Never touch codex/* branches. Included plans only (GitHub Actions: base allowance, wait for the next cycle when it runs out). Summarise other providers' chats; never paste transcripts, credentials or private content. Tom makes consequential choices (spending, access, billing, anything financial, medical or personal).
