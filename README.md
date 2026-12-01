@@ -14,7 +14,7 @@ each calling repo.
 | --- | --- | --- | --- |
 | [`triage-emails.yml`](.github/workflows/triage-emails.yml) | Files CI-failure emails (`emails/git_issues/unresolved/*.msg`) into `docs/KNOWN_ISSUES.md`, moves them to `in_progress/` and commits the result | Daily and on push | `contents: write` |
 | [`python-ci.yml`](.github/workflows/python-ci.yml) | Standard Python CI: install, lint, format check, type check and tests across several Python versions | Every push and PR | `contents: read` |
-| [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | Installs the Python project in a clean virtualenv, runs `pip-audit` on what was installed (task W-01) and lists each dependency's licence (Q-03) | Weekly | `contents: read` |
+| [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | Installs the Python project in a clean virtualenv, runs `pip-audit` on what was installed (task W-01), lists each dependency's licence (Q-03) and saves a CycloneDX SBOM | Weekly | `contents: read` |
 | [`secret-scan.yml`](.github/workflows/secret-scan.yml) | Scans git history with gitleaks for committed credentials | Every push and PR, full history weekly | `contents: read` |
 | [`maintenance-reminder.yml`](.github/workflows/maintenance-reminder.yml) | Opens the period's checklist issue from [`MAINTENANCE_CADENCE.md`](docs/MAINTENANCE_CADENCE.md) | Monthly and quarterly | `contents: read`, `issues: write` |
 | [`polyglot-assessment.yml`](.github/workflows/polyglot-assessment.yml) | Profiles the language mix and CPU-heavy Python functions and opens the quarterly review issue | Quarterly | `contents: read`, `issues: write` |
@@ -63,6 +63,11 @@ reports only), `ops-ref` (default `main`), `pip-audit-version` and
 the hash-locked [`requirements/audit-tools.txt`](requirements/audit-tools.txt);
 naming a version installs it without hash checking and warns). Findings and the
 licence table go to the job summary.
+
+Its `sbom` input (default `true`) also saves the audited packages as a
+CycloneDX JSON SBOM in the `sbom-cyclonedx` artifact (`sbom-cyclonedx-<folder>`
+when `working-directory` isn't the repo root), kept for `sbom-retention-days`
+(`30`).
 
 **secret-scan.yml**: `full-history` (default `false`: only the commits in the
 push or pull request), `gitleaks-version` and `gitleaks-sha256` (the download is
