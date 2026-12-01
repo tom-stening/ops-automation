@@ -36,6 +36,17 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
 
+## Business analysis (1 Dec 2026)
+
+Done by Claude at Tom's request (1 Dec 2026) to rank which projects can be commercialised. Public web sources only, no paid data; figures are estimates to check before any spend. Ranked summary: tom-stening/agent_coordinator analysis/BusinessAnalysis-2026-12-01.md (branch claude/project-thread-22l3ve).
+
+**Verdict: Not for commercialisation.** Commercial score **42/100** (shown for completeness, not ranked).
+Score breakdown: Market 5/25, Competition 3/15, Readiness 10/20, Effort 10/15, Legal risk 9/10, Founder fit 5/15. (Effort and legal risk score higher when they are lower.)
+
+- What it is: Shared GitHub Actions workflows and scripts for upkeep of every repo.
+- Why not: Public repo: keep secrets out. Internal tooling.
+- Maturity: Working; public repo.
+
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
@@ -58,3 +69,4 @@ This is the one shared record for this project. Every agent reads it before star
 
 ## Standing rules
 No merges to main. Never touch codex/* branches. Included plans only (GitHub Actions: base allowance, wait for the next cycle when it runs out). Summarise other providers' chats; never paste transcripts, credentials or private content. Tom makes consequential choices (spending, access, billing, anything financial, medical or personal).
+- 1 Dec 2026, Claude (Agent Coordinator thread "Rank projects by commercial potential"): added the Business analysis section (commercial score, verdict, market, costs, risks). Record only; no code changed. Next: Tom reads the ranked summary in agent_coordinator analysis/BusinessAnalysis-2026-12-01.md.
