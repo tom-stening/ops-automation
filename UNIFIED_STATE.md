@@ -1,0 +1,62 @@
+# Unified state: ops-automation
+
+Last updated 1 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+
+Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
+
+## Value hierarchy (resource priority)
+
+This project is **tier C (Maintain), position 12 of 28**, score 51/100 (value 1, strategic 4, readiness 3, cheapness 5).
+What that means: works and chains at green only, verify-only at amber, paused at red; 10% of CI minutes shared across tier C.
+Higher tiers go first for Thomas-Desktop/WSL and the GPU; a lower tier never stops a running job but yields its place in the queue.
+Source of truth: tom-stening/agent_coordinator `resources/hierarchy.json` and `ResourcePlan.md` (Thomas can reorder it).
+
+## Goal
+Shared GitHub Actions workflows and scripts for the upkeep of every repo in the business, so one fix reaches all of them.
+
+## What has been done (everywhere)
+- Codex: one 26 Nov setup chat that only states the repository and checkout; no other Codex work found in the full history pass.
+- Gemini: nothing project-specific.
+- ChatGPT: nothing project-specific.
+- Claude: Pipeline PRs #17 (scheduled workflow health and fleet adoption reports, issues #14 and #6) and #18 (run CI locally with act, #10; phone alerts via ntfy, #16, off by default). Idea-feed PRs #7, #12, #13 are open.
+- Gemini (chat "Outlook Email to WSL File Save", read 1 Dec): designed the Windows-side half of email triage. It's a pywin32 Python poller, started at logon by Task Scheduler. It saves each email in an Outlook Inbox/GitHub/<repo> subfolder into that repo's git_issues/{unresolved,resolved} folder in WSL, and skips repos that aren't cloned. It shortens filenames to stay under MAX_PATH and saves to Temp first, then moves into WSL, to avoid COM SaveAs failures. scripts/triage_emails.py here consumes those files. The Windows script lives on the desktop, not in this repo.
+
+## Decisions already made
+- Phone alerts are built but off by default; turning them on is Tom's step (coordinator, 30 Nov).
+
+## Outstanding work (one list, all sources)
+- [x] Get PRs #7, #12, #13, #17 and #18 reviewed. Claude reviews on all five say ready to merge; merge order #7, #12, #13, then #17, then #18 retargeted to main. Merged 1 Dec on Tom's go-ahead (squash, in that order).
+- [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
+- [x] #15 hash-pin the Python tools: PR #22 (https://github.com/tom-stening/ops-automation/pull/22).
+- [x] Get PR #22 (hash-pinned Python tools) reviewed. Claude review 1 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/22#issuecomment-7291551425); main merged in, checks clean locally.
+- [x] Get PR #26 (#23, suggest the next release version) reviewed. Claude review 1 Dec says ready to merge, with two optional nits (https://github.com/tom-stening/ops-automation/pull/26#issuecomment-7299055715).
+- [x] #24 publish an SBOM from the dependency audit: PR #27 (https://github.com/tom-stening/ops-automation/pull/27).
+- [x] Get PR #27 (SBOM) reviewed. Claude review 1 Dec; merged 1 Dec on Tom's go-ahead.
+- [ ] #25 ship pre-commit hooks so checks run before a push.
+- [ ] Publish v1.1.0 from main and move v1 to it (needs Tom; commands in the project thread).
+- [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
+- [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
+
+## Handoffs
+One dated line per pass, newest last: who, what changed, what comes next.
+- 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
+- 2026-12-01 01:14 Claude pipeline: confirmed all five open PRs have ready-to-merge reviews; pinned checkout/setup-python by SHA in the new workflows on #17 and #18 so #12's zizmor check passes whichever merges first; opened #20 for the Scorecard workflow (#11). Next: review #20. #15 waits on #12 merging; #4 needs Tom to merge #7 and run Release with 1.0.0.
+- 2026-12-01 01:38 Claude: on Tom's go-ahead merged #7, #12, #13, #17 and #18 (merged main into #17 and #18 first, keeping both sides; tests, ruff, zizmor clean). Merged main into #20. Release v1.0.0 waits on Tom's OK to move the v1 tag by hand. A Scorecard repo-token needs Tom to create a token.
+- 2026-12-01 01:53 Claude pipeline: opened #22 for #15 (pip-audit, pip-licenses, ruff and zizmor install from hash-locked requirements/ files with --require-hashes; Dependabot pip ecosystem added; old version inputs still work, unhashed with a warning). Reviewed #20 and fixed a bug (Scorecard's Docker container couldn't write to runner.temp, so results now go in the workspace); ready to merge. Next: review #22. #4 still needs Tom to publish v1.0.0 locally; Scorecard repo-token needs Tom.
+- 2026-12-01 02:03 Claude: Tom published v1.0.0 and moved v1 to main (88a701b); verified on GitHub. Tom set up the Scorecard token. Next: #20 is reviewed and ready; #15 is unblocked.
+- 2026-12-01 02:05 Claude: merged #20 (Scorecard) to main on Tom's go-ahead. v1/v1.0.0 predate it, so callers on @v1 get scorecard.yml only after the next release (1.1.0). Next: review #22 (#15).
+- 2026-12-01 07:50 Claude pipeline: reviewed #22 (ready to merge; merged main into it cleanly; 123 tests, ruff, zizmor clean; hash-locked installs work on 3.11 and 3.13; both install paths of the audit-tools step checked). Note: ops-ref defaults to main, so @v1 callers read the lock from main. Added open issues #24, #25 and PR #26 to the list. Next: review #26, then #24. #22 needs Tom to merge.
+- 2026-12-01 13:52 Claude pipeline: reviewed #26 (ready to merge; 129 tests and ruff clean, release step simulated, suggests v1.1.0). Opened #27 for #24: dependency-audit saves a CycloneDX SBOM artifact (inputs sbom, sbom-retention-days), and it merges cleanly with #22 and #26. Next: review #27, then #25. #22 and #26 are ready for Tom to merge.
+- 2026-12-01 14:10 Claude: on Tom's go-ahead squash-merged #22 (hash-pinned tools) and #26 (next-version suggestion) to main, after testing them together (tests, ruff clean). Merged main into #27, which is clean, and suggests v1.1.0. Next: review #27, then #25. Releasing v1.1.0 is Tom's step.
+- 2026-12-01 17:30 Claude: on Tom's go-ahead squash-merged #28 (checkout v7.0.1, setup-python v7.1.0, scorecard-action v2.6.0; SHAs checked against upstream tags), #29 (ruff 0.17.6, zizmor 1.33.1) and #27 (SBOM, with two stale checkout pin comments fixed). main 60af609 passes check-version 1.1.0. Release v1.1.0 needs Tom: this session can't push tags or create releases. Next: #25.
+
+## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
+This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
+- Where: UNIFIED_STATE.md at the repo root. Every agent pushes record updates (claims, ticks, handoff lines) to branch claude/agent-work-import, never to main. After Tom merges a record PR, that branch restarts from main and a new record-only PR collects the next updates. Read the branch first; it is newer than main whenever they differ.
+- Claim: add "(claimed: <agent>, <YYYY-MM-DD>)" to the item's checkbox line and push that change before starting. Don't start an item someone else has claimed.
+- Stale: a claim with no commit in 48 hours is stale, and anyone may take it over.
+- Finish or stop: tick the item (with the PR or commit) or release the claim, and add a dated line under "Handoffs" saying what changed and what comes next. Add any new items the work uncovered.
+- Summarise other providers' chats in your own words. Never paste transcripts, credentials, or private, health or financial content.
+
+## Standing rules
+No merges to main. Never touch codex/* branches. Included plans only (GitHub Actions: base allowance, wait for the next cycle when it runs out). Summarise other providers' chats; never paste transcripts, credentials or private content. Tom makes consequential choices (spending, access, billing, anything financial, medical or personal).
