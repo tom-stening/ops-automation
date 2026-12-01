@@ -85,6 +85,8 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 - Confirm open issues are triaged.
 - Read the OpenSSF Scorecard summary from `scorecard.yml` and fix, or record why
   not, each check scoring under 5 (token permissions, pinned actions, branch protection).
+- Download the latest `sbom-cyclonedx` artifact from `dependency-audit.yml` on the
+  default branch and keep it with the review as the record of what ran in production.
 
 ### Q-02 — AI Output Verification Audit
 

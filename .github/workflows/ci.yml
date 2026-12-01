@@ -114,6 +114,7 @@ jobs:
       working-directory: tests/fixtures/audit-project
       install-command: pip install -r requirements.txt
       fail-on-vulnerability: false
+      sbom-retention-days: 1
       licence-fail-on: AGPL
 
   self-python-ci:

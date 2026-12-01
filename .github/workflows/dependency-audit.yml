@@ -5,7 +5,9 @@ name: Python dependency audit (shared)
 # was installed. pip-audit runs from its own virtualenv, so its own
 # dependencies aren't mixed into the result. Fails on any known vulnerability
 # unless `fail-on-vulnerability` is false. Also lists each package's licence
-# (maintenance task Q-03) and can fail on licences you name.
+# (maintenance task Q-03) and can fail on licences you name. With `sbom` on
+# (the default) it also saves the audited packages as a CycloneDX SBOM, a
+# dated inventory kept as a workflow artifact for the Q-01 review.
 
 on:
   workflow_call:
@@ -28,6 +30,14 @@ on:
       fail-on-vulnerability:
         type: boolean
         default: true
+      sbom:
+        description: "Save the audited packages as a CycloneDX JSON SBOM and upload it as a workflow artifact"
+        type: boolean
+        default: true
+      sbom-retention-days:
+        description: "Days to keep the SBOM artifact (1-90). Short by default to save storage."
+        type: number
+        default: 30
       pip-audit-version:
         type: string
         default: "2.10.1"
@@ -144,3 +154,42 @@ jobs:
             echo "::error::pip-audit found known vulnerabilities (see the job summary)."
             exit "$status"
           fi
+
+      # Same package set and pip-audit run as above, written as CycloneDX JSON.
+      # A vulnerability found doesn't stop the SBOM; the step above reports it.
+      - name: SBOM (CycloneDX)
+        id: sbom
+        if: ${{ inputs.sbom && !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          IGNORE_VULNS: ${{ inputs.ignore-vulns }}
+          WORKDIR: ${{ inputs.working-directory }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/frozen.txt" ]; then
+            echo "No third-party packages installed; no SBOM written."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/sbom"
+          out="$RUNNER_TEMP/sbom/sbom.cdx.json"
+          args=(--requirement "$RUNNER_TEMP/frozen.txt" --no-deps --disable-pip --progress-spinner off)
+          for id in $IGNORE_VULNS; do args+=(--ignore-vuln "$id"); done
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" "${args[@]}" --format cyclonedx-json --output "$out" || true
+          if [ ! -s "$out" ]; then
+            echo "::warning::pip-audit did not write an SBOM."
+            exit 0
+          fi
+          # One artifact per project folder, so a caller auditing several
+          # folders in one run doesn't get a name clash.
+          slug=$(printf '%s' "$WORKDIR" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^[-.]*//; s/-*$//')
+          echo "name=sbom-cyclonedx${slug:+-$slug}" >> "$GITHUB_OUTPUT"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+          printf '\nSBOM: %s packages, saved as the `sbom-cyclonedx%s` artifact.\n' \
+            "$(wc -l < "$RUNNER_TEMP/frozen.txt")" "${slug:+-$slug}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SBOM
+        if: ${{ !cancelled() && steps.sbom.outputs.path != '' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.sbom.outputs.name }}
+          path: ${{ steps.sbom.outputs.path }}
+          retention-days: ${{ inputs.sbom-retention-days }}
+          if-no-files-found: warn
