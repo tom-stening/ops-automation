@@ -54,12 +54,12 @@ jobs:
       score: ${{ steps.report.outputs.score }}
     steps:
       - name: Checkout calling repo
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Checkout ops-automation scripts
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: tom-stening/ops-automation
           ref: ${{ inputs.ops-ref }}
@@ -70,14 +70,14 @@ jobs:
       # workspace is mounted at its usual place (runner.temp is not), so the
       # result goes in the workspace, relative to the container's working dir.
       - name: Run Scorecard
-        uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e # v2.5.0
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: .scorecard-results.json
           results_format: json
           repo_token: ${{ secrets.repo-token || github.token }}
           publish_results: false
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
 
