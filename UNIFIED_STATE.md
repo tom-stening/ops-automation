@@ -29,8 +29,9 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
 - [x] #15 hash-pin the Python tools: PR #22 (https://github.com/tom-stening/ops-automation/pull/22).
 - [x] Get PR #22 (hash-pinned Python tools) reviewed. Claude review 1 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/22#issuecomment-7291551425); main merged in, checks clean locally.
-- [ ] Get PR #26 (#23, suggest the next release version) reviewed. (claimed: claude-pipeline, 2026-12-01)
-- [ ] #24 publish an SBOM from the dependency audit. (claimed: claude-pipeline, 2026-12-01)
+- [x] Get PR #26 (#23, suggest the next release version) reviewed. Claude review 1 Dec says ready to merge, with two optional nits (https://github.com/tom-stening/ops-automation/pull/26#issuecomment-7299055715).
+- [x] #24 publish an SBOM from the dependency audit: PR #27 (https://github.com/tom-stening/ops-automation/pull/27).
+- [ ] Get PR #27 (SBOM) reviewed.
 - [ ] #25 ship pre-commit hooks so checks run before a push.
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
@@ -44,6 +45,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 02:03 Claude: Tom published v1.0.0 and moved v1 to main (88a701b); verified on GitHub. Tom set up the Scorecard token. Next: #20 is reviewed and ready; #15 is unblocked.
 - 2026-12-01 02:05 Claude: merged #20 (Scorecard) to main on Tom's go-ahead. v1/v1.0.0 predate it, so callers on @v1 get scorecard.yml only after the next release (1.1.0). Next: review #22 (#15).
 - 2026-12-01 07:50 Claude pipeline: reviewed #22 (ready to merge; merged main into it cleanly; 123 tests, ruff, zizmor clean; hash-locked installs work on 3.11 and 3.13; both install paths of the audit-tools step checked). Note: ops-ref defaults to main, so @v1 callers read the lock from main. Added open issues #24, #25 and PR #26 to the list. Next: review #26, then #24. #22 needs Tom to merge.
+- 2026-12-01 14:20 Claude pipeline: reviewed #26 (ready to merge; 129 tests and ruff clean, release step simulated, suggests v1.1.0). Opened #27 for #24: dependency-audit saves a CycloneDX SBOM artifact (inputs sbom, sbom-retention-days), and it merges cleanly with #22 and #26. Next: review #27, then #25. #22 and #26 are ready for Tom to merge.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
