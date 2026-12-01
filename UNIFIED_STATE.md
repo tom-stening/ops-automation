@@ -33,7 +33,8 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] #24 publish an SBOM from the dependency audit: PR #27 (https://github.com/tom-stening/ops-automation/pull/27).
 - [x] Get PR #27 (SBOM) reviewed. Claude review 1 Dec; merged 1 Dec on Tom's go-ahead.
 - [x] #25 ship pre-commit hooks so checks run before a push: PR #31 (https://github.com/tom-stening/ops-automation/pull/31).
-- [ ] Get PR #31 (pre-commit hooks) reviewed. After it merges, callers need release v1.2.0 (the example config pins it): Tom's step.
+- [x] PR #31 (pre-commit hooks) merged 1 Dec on Tom's go-ahead (squash, 4629d47).
+- [ ] Release v1.2.0 (the example pre-commit config pins it): running from Tom's desktop through Remote Control, on Tom's request.
 - [x] v1.1.0 published 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.1.0); v1 now points at it (0c10fc6).
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
@@ -52,6 +53,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 17:30 Claude: on Tom's go-ahead squash-merged #28 (checkout v7.0.1, setup-python v7.1.0, scorecard-action v2.6.0; SHAs checked against upstream tags), #29 (ruff 0.17.6, zizmor 1.33.1) and #27 (SBOM, with two stale checkout pin comments fixed). main 60af609 passes check-version 1.1.0. Release v1.1.0 needs Tom: this session can't push tags or create releases. Next: #25.
 - 2026-12-01 17:59 Claude: verified Tom's v1.1.0 release; v1 and v1.1.0 both point at main 0c10fc6. Next: #25.
 - 2026-12-01 19:53 Claude pipeline: opened #31 for #25 (.pre-commit-hooks.yaml with ops-gitleaks, ops-ruff-check, ops-ruff-format, ops-zizmor; tools come from the hash-locked ci-tools.txt and a sha256-checked gitleaks, same versions as CI; this repo runs them too). 145 tests, ruff, zizmor clean; checked end to end with pre-commit 4.7.0. Branch rolled to claude/pipeline-ops-automation-6 since -1 to -5 are merged. Next: review #31. Needs Tom: merge #31, then release v1.2.0.
+- 2026-12-01 21:15 Claude: on Tom's go-ahead squash-merged #31 to main (4629d47; same head as the local test run, CI billing-locked). check-version 1.2.0 passes. This session can't create releases (403), so v1.2.0 is being cut from Tom's desktop via Remote Control, following release.yml step for step. Next: verify v1.2.0 and v1 point at 4629d47.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
