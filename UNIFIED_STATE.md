@@ -45,7 +45,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 02:03 Claude: Tom published v1.0.0 and moved v1 to main (88a701b); verified on GitHub. Tom set up the Scorecard token. Next: #20 is reviewed and ready; #15 is unblocked.
 - 2026-12-01 02:05 Claude: merged #20 (Scorecard) to main on Tom's go-ahead. v1/v1.0.0 predate it, so callers on @v1 get scorecard.yml only after the next release (1.1.0). Next: review #22 (#15).
 - 2026-12-01 07:50 Claude pipeline: reviewed #22 (ready to merge; merged main into it cleanly; 123 tests, ruff, zizmor clean; hash-locked installs work on 3.11 and 3.13; both install paths of the audit-tools step checked). Note: ops-ref defaults to main, so @v1 callers read the lock from main. Added open issues #24, #25 and PR #26 to the list. Next: review #26, then #24. #22 needs Tom to merge.
-- 2026-12-01 14:20 Claude pipeline: reviewed #26 (ready to merge; 129 tests and ruff clean, release step simulated, suggests v1.1.0). Opened #27 for #24: dependency-audit saves a CycloneDX SBOM artifact (inputs sbom, sbom-retention-days), and it merges cleanly with #22 and #26. Next: review #27, then #25. #22 and #26 are ready for Tom to merge.
+- 2026-12-01 13:52 Claude pipeline: reviewed #26 (ready to merge; 129 tests and ruff clean, release step simulated, suggests v1.1.0). Opened #27 for #24: dependency-audit saves a CycloneDX SBOM artifact (inputs sbom, sbom-retention-days), and it merges cleanly with #22 and #26. Next: review #27, then #25. #22 and #26 are ready for Tom to merge.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
