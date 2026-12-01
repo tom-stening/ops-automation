@@ -1,7 +1,9 @@
 name: Release
 
-# Cuts a release of the shared workflows. Run it by hand from main with a
-# version such as 1.0.0. It refuses a version that is not newer than the last
+# Cuts a release of the shared workflows. Run it by hand from main. Leave the
+# version empty to use the one the changes since the last release call for
+# (scripts/release_check.py next), or give one such as 1.1.0. Tick "dry run"
+# to see the suggested version and the reasons without releasing. It refuses a version that is not newer than the last
 # release, or a minor/patch release whose workflow_call inputs, outputs or
 # secrets changed in a way that breaks callers (see scripts/release_check.py).
 # On success it creates the immutable tag v1.0.0, moves the major tag v1 to
@@ -12,9 +14,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, MAJOR.MINOR.PATCH without the v (e.g. 1.0.0)"
-        required: true
+        description: "Version to release, MAJOR.MINOR.PATCH without the v (e.g. 1.1.0). Empty: suggested version"
+        required: false
         type: string
+        default: ""
+      dry-run:
+        description: "Only show the version and the reasons; don't tag or release"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,14 +47,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Choose the version
+        id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          suggested=$(python scripts/release_check.py next 2> "$RUNNER_TEMP/reasons.txt") || suggested=""
+          cat "$RUNNER_TEMP/reasons.txt"
+          if [ -z "$REQUESTED" ] && [ -z "$suggested" ]; then exit 1; fi
+          version="${REQUESTED:-$suggested}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release v$version"
+            echo
+            if [ -n "$REQUESTED" ]; then echo "Requested by hand; suggested was \`${suggested:-none}\`."; echo; fi
+            cat "$RUNNER_TEMP/reasons.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Check the version and caller compatibility
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: python scripts/release_check.py check-version "$VERSION"
 
       - name: Tag and publish
+        if: ${{ !inputs.dry-run }}
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v${VERSION}"

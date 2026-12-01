@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
       - name: ruff
         run: |
-          pip install --quiet "ruff==0.17.5"
+          pip install --quiet --require-hashes --no-deps --only-binary=:all: -r requirements/ci-tools.txt
           ruff check .
           ruff format --check .
       - name: actionlint (checksum-verified)
@@ -42,7 +42,6 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
       - name: zizmor (workflow security audit)
         run: |
-          pip install --quiet "zizmor==1.33.0"
           zizmor --offline --format github .
 
   test:
@@ -91,6 +90,13 @@ jobs:
             echo "::warning title=Breaking interface change::Merging this needs a new major release. See the job summary."
           fi
           { echo "### Workflow interface vs latest release"; echo; cat "$RUNNER_TEMP/compat.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Unreleased changes on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if version=$(python scripts/release_check.py next 2> "$RUNNER_TEMP/next.txt"); then
+            echo "::notice title=Unreleased changes::Callers pinned to @v1 don't have these yet. Run Actions > Release (suggested v$version)."
+            { echo "### Unreleased since the last release"; echo; cat "$RUNNER_TEMP/next.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:
@@ -116,6 +122,7 @@ jobs:
       fail-on-vulnerability: false
       sbom-retention-days: 1
       licence-fail-on: AGPL
+      ops-ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
   self-python-ci:
     uses: ./.github/workflows/python-ci.yml

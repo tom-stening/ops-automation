@@ -39,8 +39,9 @@ on:
         type: number
         default: 30
       pip-audit-version:
+        description: "Empty (default) installs the hash-locked version in ops-automation's requirements/audit-tools.txt. A version here installs that release without hash checking."
         type: string
-        default: "2.10.1"
+        default: ""
       licence-report:
         description: "Add a table of installed packages and their licences to the job summary (task Q-03)"
         type: boolean
@@ -50,8 +51,13 @@ on:
         type: string
         default: ""
       pip-licenses-version:
+        description: "As pip-audit-version: empty uses the hash-locked version."
         type: string
-        default: "5.5.5"
+        default: ""
+      ops-ref:
+        description: "Branch or tag of ops-automation to read the hash-locked tool list from. Match the ref after @ in your 'uses:' line."
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -72,6 +78,35 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
+      - name: Fetch the hash-locked tool list
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: tom-stening/ops-automation
+          ref: ${{ inputs.ops-ref }}
+          path: .ops-automation-tools
+          sparse-checkout: requirements
+          persist-credentials: false
+
+      # Every file pip-audit and pip-licenses pull in is checked against a
+      # recorded sha256, so a re-uploaded or tampered PyPI file can't run here.
+      - name: Install audit tools
+        id: tools
+        env:
+          PIP_AUDIT_VERSION: ${{ inputs.pip-audit-version }}
+          PIP_LICENSES_VERSION: ${{ inputs.pip-licenses-version }}
+          LOCK: ${{ github.workspace }}/.ops-automation-tools/requirements/audit-tools.txt
+        run: |
+          python -m venv "$RUNNER_TEMP/audit-venv"
+          pip="$RUNNER_TEMP/audit-venv/bin/pip"
+          if [ -z "$PIP_AUDIT_VERSION$PIP_LICENSES_VERSION" ] && [ -f "$LOCK" ]; then
+            "$pip" install --quiet --require-hashes --no-deps --only-binary=:all: -r "$LOCK"
+          else
+            echo "::warning::Installing pip-audit and pip-licenses without hash checking (a version input is set, or ops-ref has no requirements/audit-tools.txt)."
+            "$pip" install --quiet \
+              "pip-audit==${PIP_AUDIT_VERSION:-2.10.1}" "pip-licenses==${PIP_LICENSES_VERSION:-5.5.5}"
+          fi
+          rm -rf "$GITHUB_WORKSPACE/.ops-automation-tools"
+
       - name: Install project into a clean virtualenv
         id: install
         env:
@@ -89,16 +124,6 @@ jobs:
             echo "::warning::The packages above are installed from a URL and are not audited."
           fi
           echo "Installed $(wc -l < "$RUNNER_TEMP/frozen.txt") pinned packages."
-
-      - name: Install audit tools
-        id: tools
-        env:
-          PIP_AUDIT_VERSION: ${{ inputs.pip-audit-version }}
-          PIP_LICENSES_VERSION: ${{ inputs.pip-licenses-version }}
-        run: |
-          python -m venv "$RUNNER_TEMP/audit-venv"
-          "$RUNNER_TEMP/audit-venv/bin/pip" install --quiet \
-            "pip-audit==${PIP_AUDIT_VERSION}" "pip-licenses==${PIP_LICENSES_VERSION}"
 
       - name: Licence report
         if: inputs.licence-report || inputs.licence-fail-on != ''

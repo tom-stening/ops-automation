@@ -58,7 +58,10 @@ inside the project virtualenv), `working-directory` (`.`), `python-version`,
 `ignore-vulns` (space-separated IDs; record the reason in KNOWN_ISSUES),
 `fail-on-vulnerability` (`true`), `licence-report` (`true`), `licence-fail-on`
 (semicolon-separated licence names that fail the job, e.g. `GPL;AGPL`; empty
-reports only), `pip-audit-version`, `pip-licenses-version`. Findings and the
+reports only), `ops-ref` (default `main`), `pip-audit-version` and
+`pip-licenses-version` (empty by default: pip-audit and pip-licenses come from
+the hash-locked [`requirements/audit-tools.txt`](requirements/audit-tools.txt);
+naming a version installs it without hash checking and warns). Findings and the
 licence table go to the job summary.
 
 Its `sbom` input (default `true`) also saves the audited packages as a
@@ -115,9 +118,14 @@ for stability: change the ref after `@` in each `uses:` line **and** set
 input gets `v2`.
 
 Releases are cut by running the [`release.yml`](.github/workflows/release.yml)
-workflow from `main` (*Actions → Release → Run workflow*) with a version such
-as `1.0.0`. It creates the tag `v1.0.0`, moves `v1` to the same commit and
-publishes a GitHub release with generated notes. It refuses a version that is
+workflow from `main` (*Actions → Release → Run workflow*). Leave the version
+empty and it picks one from the changes since the last release: a minor
+release (`1.1.0`) for a new workflow, input, output, secret or script, a patch
+otherwise, and a new major for a breaking change. Tick *dry run* to see the
+version and reasons without releasing. It creates the tag `v1.1.0`, moves `v1`
+to the same commit and publishes a GitHub release with generated notes.
+Until then, callers on `@v1` don't get what has merged to `main`; CI on
+`main` posts a notice with the suggested version whenever that is the case. It refuses a version that is
 not newer than the last release, and a `1.x` release whose workflow inputs,
 outputs or secrets changed in a way that breaks callers (an input removed,
 renamed, retyped or newly required). CI flags such changes on pull requests.
@@ -126,6 +134,7 @@ Check by hand with:
 ```bash
 python scripts/release_check.py breaking          # changes since the latest release
 python scripts/release_check.py check-version 1.1.0
+python scripts/release_check.py next              # suggested next version and why
 ```
 
 ## Scripts
@@ -162,10 +171,11 @@ It runs on your own machine rather than in Actions; see
 ## Developing
 
 ```bash
+pip install --require-hashes --no-deps -r requirements/ci-tools.txt  # ruff and zizmor
 python -m unittest discover -s tests -t .   # unit tests, no dependencies
 ruff check . && ruff format --check .        # lint (ruff 0.17)
 scripts/run_ci_locally.sh                    # ci.yml in Docker with act
-zizmor --offline .                           # workflow security audit (pip install zizmor)
+zizmor --offline .                           # workflow security audit
 ```
 
 When Actions minutes run out, run CI locally before merging: see
@@ -183,6 +193,11 @@ updates the SHA and the comment together, after a 7-day cooldown. zizmor fails
 CI on an unpinned action, template injection, over-broad permissions and
 similar mistakes; deliberate exceptions carry a `# zizmor: ignore[...]` comment
 saying why, and repo-wide settings live in [`.github/zizmor.yml`](.github/zizmor.yml).
+
+The Python tools the workflows install from PyPI (pip-audit, pip-licenses,
+ruff, zizmor) come from hash-locked files in [`requirements/`](requirements/README.md),
+installed with `pip install --require-hashes`, so a re-uploaded or tampered
+package file fails the install instead of running in every repo.
 
 ## Related repos
 
