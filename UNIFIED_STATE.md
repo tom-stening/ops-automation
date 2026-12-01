@@ -29,7 +29,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] #11 OpenSSF Scorecard workflow: PR #20 (https://github.com/tom-stening/ops-automation/pull/20).
 - [x] #15 hash-pin the Python tools: PR #22 (https://github.com/tom-stening/ops-automation/pull/22).
 - [x] Get PR #22 (hash-pinned Python tools) reviewed. Claude review 1 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/22#issuecomment-7291551425); main merged in, checks clean locally.
-- [ ] Get PR #26 (#23, suggest the next release version) reviewed.
+- [ ] Get PR #26 (#23, suggest the next release version) reviewed. (claimed: claude-pipeline, 2026-12-01)
 - [ ] #24 publish an SBOM from the dependency audit.
 - [ ] #25 ship pre-commit hooks so checks run before a push.
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
