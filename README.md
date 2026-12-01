@@ -34,6 +34,10 @@ each calling repo.
    `.github/workflows/ci.yml` and set its commands.
 4. Optional: add `.github/polyglot-assessment.json` to describe the repo's
    performance profile (see [`examples/polyglot-assessment.json`](examples/polyglot-assessment.json)).
+5. Optional: copy [`examples/pre-commit-config.yaml`](examples/pre-commit-config.yaml)
+   to `.pre-commit-config.yaml` and run `pre-commit install`, so gitleaks, ruff
+   and zizmor also run before each commit, with the same versions as CI. See
+   [`docs/PRE_COMMIT.md`](docs/PRE_COMMIT.md).
 
 Workflows that run scripts check this repo out into `.ops-automation/`, so it
 must be readable by the calling repo's `GITHUB_TOKEN`. Keep it public, or, while
@@ -177,6 +181,10 @@ ruff check . && ruff format --check .        # lint (ruff 0.17)
 scripts/run_ci_locally.sh                    # ci.yml in Docker with act
 zizmor --offline .                           # workflow security audit
 ```
+
+`pre-commit install` runs gitleaks, ruff and zizmor on each commit, from this
+working tree ([`.pre-commit-config.yaml`](.pre-commit-config.yaml)); see
+[`docs/PRE_COMMIT.md`](docs/PRE_COMMIT.md).
 
 When Actions minutes run out, run CI locally before merging: see
 [`docs/LOCAL_CI.md`](docs/LOCAL_CI.md).

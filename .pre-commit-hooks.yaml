@@ -1,0 +1,40 @@
+# pre-commit hooks that run the shared CI checks before a commit, with the
+# same tool versions: ruff and zizmor from the hash-locked
+# requirements/ci-tools.txt, gitleaks as checksum-verified in secret-scan.yml.
+# See examples/pre-commit-config.yaml and docs/PRE_COMMIT.md.
+#
+# `script` runs scripts/precommit_hook.py from this repo with the caller's
+# python3 (3.11+); pre-commit 4.4 and newer call it `unsupported_script`.
+
+- id: ops-gitleaks
+  name: gitleaks (staged changes)
+  description: Block a commit that adds a credential, before it reaches GitHub.
+  entry: scripts/precommit_hook.py gitleaks
+  language: script
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]
+
+- id: ops-ruff-check
+  name: ruff check
+  description: Lint Python files with the ruff version the shared CI uses.
+  entry: scripts/precommit_hook.py ruff check --force-exclude
+  language: script
+  types_or: [python, pyi]
+  require_serial: true
+
+- id: ops-ruff-format
+  name: ruff format
+  description: Format Python files with the ruff version the shared CI uses.
+  entry: scripts/precommit_hook.py ruff format --force-exclude
+  language: script
+  types_or: [python, pyi]
+  require_serial: true
+
+- id: ops-zizmor
+  name: zizmor (workflow security audit)
+  description: Audit GitHub Actions workflows and actions for security issues, offline.
+  entry: scripts/precommit_hook.py zizmor --offline
+  language: script
+  files: ^\.github/(workflows/[^/]+\.ya?ml|dependabot\.ya?ml)$|(^|/)action\.ya?ml$
+  require_serial: true
