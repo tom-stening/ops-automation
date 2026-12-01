@@ -1,4 +1,4 @@
 # Lint and workflow-audit tools this repo's own ci.yml installs. Compile the
 # hash-locked ci-tools.txt from this file; see requirements/README.md.
-ruff==0.17.5
-zizmor==1.33.0
+ruff==0.17.6
+zizmor==1.33.1
