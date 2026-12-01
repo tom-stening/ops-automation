@@ -32,7 +32,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Get PR #26 (#23, suggest the next release version) reviewed. Claude review 1 Dec says ready to merge, with two optional nits (https://github.com/tom-stening/ops-automation/pull/26#issuecomment-7299055715).
 - [x] #24 publish an SBOM from the dependency audit: PR #27 (https://github.com/tom-stening/ops-automation/pull/27).
 - [x] Get PR #27 (SBOM) reviewed. Claude review 1 Dec; merged 1 Dec on Tom's go-ahead.
-- [ ] #25 ship pre-commit hooks so checks run before a push.
+- [ ] #25 ship pre-commit hooks so checks run before a push. (claimed: claude-pipeline, 2026-12-01)
 - [x] v1.1.0 published 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.1.0); v1 now points at it (0c10fc6).
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
