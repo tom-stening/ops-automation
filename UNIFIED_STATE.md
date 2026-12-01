@@ -31,7 +31,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Get PR #22 (hash-pinned Python tools) reviewed. Claude review 1 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/22#issuecomment-7291551425); main merged in, checks clean locally.
 - [x] Get PR #26 (#23, suggest the next release version) reviewed. Claude review 1 Dec says ready to merge, with two optional nits (https://github.com/tom-stening/ops-automation/pull/26#issuecomment-7299055715).
 - [x] #24 publish an SBOM from the dependency audit: PR #27 (https://github.com/tom-stening/ops-automation/pull/27).
-- [ ] Get PR #27 (SBOM) reviewed.
+- [x] Get PR #27 (SBOM) reviewed. Claude review 1 Dec; merged 1 Dec on Tom's go-ahead.
 - [ ] #25 ship pre-commit hooks so checks run before a push.
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
@@ -47,6 +47,8 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 07:50 Claude pipeline: reviewed #22 (ready to merge; merged main into it cleanly; 123 tests, ruff, zizmor clean; hash-locked installs work on 3.11 and 3.13; both install paths of the audit-tools step checked). Note: ops-ref defaults to main, so @v1 callers read the lock from main. Added open issues #24, #25 and PR #26 to the list. Next: review #26, then #24. #22 needs Tom to merge.
 - 2026-12-01 13:52 Claude pipeline: reviewed #26 (ready to merge; 129 tests and ruff clean, release step simulated, suggests v1.1.0). Opened #27 for #24: dependency-audit saves a CycloneDX SBOM artifact (inputs sbom, sbom-retention-days), and it merges cleanly with #22 and #26. Next: review #27, then #25. #22 and #26 are ready for Tom to merge.
 - 2026-12-01 14:10 Claude: on Tom's go-ahead squash-merged #22 (hash-pinned tools) and #26 (next-version suggestion) to main, after testing them together (tests, ruff clean). Merged main into #27, which is clean, and suggests v1.1.0. Next: review #27, then #25. Releasing v1.1.0 is Tom's step.
+- 2026-12-01 17:30 Claude: on Tom's go-ahead squash-merged #28 (checkout v7.0.1, setup-python v7.1.0, scorecard-action v2.6.0; SHAs checked against upstream tags), #29 (ruff 0.17.6, zizmor 1.33.1) and #27 (SBOM, with two stale checkout pin comments fixed). main 60af609 passes check-version 1.1.0. Release v1.1.0 needs Tom: this session can't push tags or create releases. Next: #25.
+- [ ] Publish v1.1.0 from main and move v1 to it (needs Tom; commands in the project thread).
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
