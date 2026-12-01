@@ -57,6 +57,8 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 - Review any domain-specific data sources (APIs, databases, reference data) for
   freshness and correctness.
 - File issues for any outdated data sources before the next release.
+- If `python scripts/release_check.py next` suggests a version, run *Actions → Release*
+  so repos pinned to `@v1` get what has merged since the last release.
 
 ### M-02 — Off-GitHub Backup
 

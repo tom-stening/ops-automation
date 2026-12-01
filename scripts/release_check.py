@@ -17,6 +17,13 @@ Usage::
     python scripts/release_check.py breaking                  # latest release tag vs HEAD
     python scripts/release_check.py breaking --base v1.2.0 --head my-branch
     python scripts/release_check.py check-version 1.3.0       # used by release.yml
+    python scripts/release_check.py next                      # suggest the next version
+
+``next`` prints the version the unreleased changes on HEAD call for: a new
+major for breaking changes, a minor for a new reusable workflow, input,
+output, secret or script, otherwise a patch. It exits 1 when HEAD has no
+changes since the latest release. ``release.yml`` uses it when run without a
+version.
 
 ``check-version`` fails when the version is not newer than the latest
 release, or when it keeps the same major version as the latest release but
@@ -243,6 +250,58 @@ def cmd_breaking(repo: Path, base: str | None, head: str) -> int:
     return 1
 
 
+def additions(old: dict[str, Interface], new: dict[str, Interface]) -> list[str]:
+    """Backward-compatible interface additions: these call for a minor release."""
+    added: list[str] = []
+    for name in sorted(new):
+        after = new[name]
+        before = old.get(name)
+        if before is None:
+            added.append(f"{name}: new reusable workflow")
+            continue
+        added += [f"{name}: new input '{k}'" for k in sorted(set(after.inputs) - set(before.inputs))]
+        added += [f"{name}: new output '{k}'" for k in sorted(after.outputs - before.outputs)]
+        added += [f"{name}: new secret '{k}'" for k in sorted(set(after.secrets) - set(before.secrets))]
+    return added
+
+
+def new_scripts(repo: Path, base: str, head: str) -> list[str]:
+    out = _git(repo, "diff", "--name-only", "--diff-filter=A", base, head, "--", "scripts/")
+    return [f"{path}: new script" for path in out.split() if path.endswith(".py")]
+
+
+def suggest_next(repo: Path, head: str) -> tuple[str | None, str, list[str]]:
+    """(next version or None if nothing to release, kind of release, reasons)."""
+    tags = release_tags(repo)
+    if not tags:
+        return "1.0.0", "first", ["no release yet"]
+    major, minor, patch = tags[-1]
+    base = f"v{major}.{minor}.{patch}"
+    commits = _git(repo, "log", "--format=%h %s", f"{base}..{head}").splitlines()
+    if not commits:
+        return None, "none", []
+    old, new = interfaces_at(repo, base), interfaces_at(repo, head)
+    breaking = breaking_changes(old, new)
+    if breaking:
+        return f"{major + 1}.0.0", "major", breaking
+    added = additions(old, new) + new_scripts(repo, base, head)
+    if added:
+        return f"{major}.{minor + 1}.0", "minor", added
+    return f"{major}.{minor}.{patch + 1}", "patch", [f"{len(commits)} commit(s) since {base}"]
+
+
+def cmd_next(repo: Path, head: str) -> int:
+    version, kind, reasons = suggest_next(repo, head)
+    if version is None:
+        print(f"Nothing to release: no commits since {latest_tag(repo)}.", file=sys.stderr)
+        return 1
+    print(f"Suggested {kind} release v{version}:", file=sys.stderr)
+    for reason in reasons:
+        print(f"- {reason}", file=sys.stderr)
+    print(version)
+    return 0
+
+
 def cmd_check_version(repo: Path, version: str, head: str) -> int:
     m = VERSION_RE.match(version)
     if not m:
@@ -288,9 +347,12 @@ def main(argv: list[str] | None = None) -> int:
     p_break.add_argument("--base", help="Ref to compare against (default: the latest vX.Y.Z tag)")
     p_ver = sub.add_parser("check-version", help="Check that a release version is allowed")
     p_ver.add_argument("version", help="MAJOR.MINOR.PATCH, without the leading v")
+    sub.add_parser("next", help="Suggest the next version from the changes since the last release")
     args = parser.parse_args(argv)
     if args.command == "breaking":
         return cmd_breaking(args.repo_root, args.base, args.head)
+    if args.command == "next":
+        return cmd_next(args.repo_root, args.head)
     return cmd_check_version(args.repo_root, args.version, args.head)
 
 
