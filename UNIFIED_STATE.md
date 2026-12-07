@@ -38,6 +38,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] v1.1.0 published 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.1.0); v1 now points at it (0c10fc6).
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
+- [ ] Review Dependabot PR #32 (actions/upload-artifact v6.0.0 to v7.0.2 in dependency-audit.yml). (claimed: claude-pipeline, 2026-12-07)
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
