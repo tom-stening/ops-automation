@@ -60,6 +60,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-07 15:58 Claude pipeline: first run after the usage pause (Green, tier C). No open issues. Reviewed Dependabot PR #32 (upload-artifact v7.0.2): SHA matches the upstream tag, inputs unchanged in v7, 145 tests, ruff and zizmor clean locally; ready to merge. Needs Tom: merge #32 (a release then carries it to @v1). Next: open list is empty again; pick from new issues.
 - 2026-12-07 15:56 Claude: on Tom's go-ahead squash-merged #32 (7ef72a1), then this record PR #33 (CI billing-locked; local checks clean). @v1 callers get upload-artifact v7.0.2 after the next release, which is Tom's step. Next: pick from new issues.
 - 2026-12-07 18:10 AEDT Claude (dedup thread): added DEDUP-1 (one source of truth) from the 7 Dec duplication audit. Any agent may claim it; the next pipeline pass can take it.
+- 2026-12-07 19:58 AEDT Claude pipeline: level Amber (25% weekly, about 17 points ahead of pace), tier C, so verify-only: no new items, no chaining. Reviewed PR #30 (business analysis record): merges cleanly, but its handoff line sits under Standing rules and its block is longer than DEDUP-1 allows; fixes suggested (https://github.com/tom-stening/ops-automation/pull/30#issuecomment-7476743455). Needs Tom: fix or close #30. Next: DEDUP-1 when the level is Green.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
