@@ -72,6 +72,8 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-07 15:56 Claude: on Tom's go-ahead squash-merged #32 (7ef72a1), then this record PR #33 (CI billing-locked; local checks clean). @v1 callers get upload-artifact v7.0.2 after the next release, which is Tom's step. Next: pick from new issues.
 - 2026-12-07 18:10 AEDT Claude (dedup thread): added DEDUP-1 (one source of truth) from the 7 Dec duplication audit. Any agent may claim it; the next pipeline pass can take it.
 - 2026-12-07 19:58 AEDT Claude pipeline: level Amber (25% weekly, about 17 points ahead of pace), tier C, so verify-only: no new items, no chaining. Reviewed PR #30 (business analysis record): merges cleanly, but its handoff line sits under Standing rules and its block is longer than DEDUP-1 allows; fixes suggested (https://github.com/tom-stening/ops-automation/pull/30#issuecomment-7476743455). Needs Tom: fix or close #30. Next: DEDUP-1 when the level is Green.
+- 2026-12-01 Claude (Agent Coordinator thread "Rank projects by commercial potential"): added the Business analysis section (commercial score, verdict, market, costs, risks). Record only; no code changed. Next: Tom reads the ranked summary in agent_coordinator analysis/BusinessAnalysis-2026-12-01.md.
+- 2026-12-08 02:05 AEDT Claude: on Tom's go-ahead merged #30 (business analysis) into this branch and moved its handoff line here from Standing rules; squash-merging this record PR to main next. Next: DEDUP-1 when the level is Green.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
@@ -83,4 +85,3 @@ This is the one shared record for this project. Every agent reads it before star
 
 ## Standing rules
 No merges to main. Never touch codex/* branches. Included plans only (GitHub Actions: base allowance, wait for the next cycle when it runs out). Summarise other providers' chats; never paste transcripts, credentials or private content. Tom makes consequential choices (spending, access, billing, anything financial, medical or personal).
-- 1 Dec 2026, Claude (Agent Coordinator thread "Rank projects by commercial potential"): added the Business analysis section (commercial score, verdict, market, costs, risks). Record only; no code changed. Next: Tom reads the ranked summary in agent_coordinator analysis/BusinessAnalysis-2026-12-01.md.
