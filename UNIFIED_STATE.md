@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 1 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 7 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -38,7 +38,7 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] v1.1.0 published 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.1.0); v1 now points at it (0c10fc6).
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
-- [ ] Review Dependabot PR #32 (actions/upload-artifact v6.0.0 to v7.0.2 in dependency-audit.yml). (claimed: claude-pipeline, 2026-12-07)
+- [x] Review Dependabot PR #32 (actions/upload-artifact v6.0.0 to v7.0.2 in dependency-audit.yml). Claude review 7 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/32#issuecomment-7472070409).
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
@@ -56,6 +56,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 19:53 Claude pipeline: opened #31 for #25 (.pre-commit-hooks.yaml with ops-gitleaks, ops-ruff-check, ops-ruff-format, ops-zizmor; tools come from the hash-locked ci-tools.txt and a sha256-checked gitleaks, same versions as CI; this repo runs them too). 145 tests, ruff, zizmor clean; checked end to end with pre-commit 4.7.0. Branch rolled to claude/pipeline-ops-automation-6 since -1 to -5 are merged. Next: review #31. Needs Tom: merge #31, then release v1.2.0.
 - 2026-12-01 21:15 Claude: on Tom's go-ahead squash-merged #31 to main (4629d47; same head as the local test run, CI billing-locked). check-version 1.2.0 passes. This session can't create releases (403), so v1.2.0 is being cut from Tom's desktop via Remote Control, following release.yml step for step. Next: verify v1.2.0 and v1 point at 4629d47.
 - 2026-12-01 21:30 Claude: verified v1.2.0 release; v1 and v1.2.0 both point at main 4629d47, so @v1 callers now get the pre-commit hooks. Releases from Tom's desktop are a per-release exception Tom approves, not a pipeline default. Open list is empty; next pipeline run should pick from new issues.
+- 2026-12-07 15:58 Claude pipeline: first run after the usage pause (Green, tier C). No open issues. Reviewed Dependabot PR #32 (upload-artifact v7.0.2): SHA matches the upstream tag, inputs unchanged in v7, 145 tests, ruff and zizmor clean locally; ready to merge. Needs Tom: merge #32 (a release then carries it to @v1). Next: open list is empty again; pick from new issues.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
