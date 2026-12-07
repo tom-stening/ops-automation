@@ -39,6 +39,18 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Get PR #20 (Scorecard) reviewed. Claude review 1 Dec says ready to merge after fixing the results path (https://github.com/tom-stening/ops-automation/pull/20#issuecomment-7282078541).
 - [x] #4 v1.0.0 released 1 Dec by Tom (https://github.com/tom-stening/ops-automation/releases/tag/v1.0.0); v1 now points at it. #5 and #9 overlap #12 and #13.
 - [x] Review Dependabot PR #32 (actions/upload-artifact v6.0.0 to v7.0.2 in dependency-audit.yml). Claude review 7 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/32#issuecomment-7472070409). Merged 7 Dec on Tom's go-ahead (squash, 7ef72a1).
+- [ ] DEDUP-1 One source of truth, priority low (Tom, 7 Dec 2026). Rule: P9 in tom-stening/agent_coordinator practices/AgentPractices.md; audit: practices/dedup-audit-2026-12-07.md (branch claude/project-thread-bwj2bz, PR #20). Give each fact one home; other places link to it, or carry a marked copy `(copy of <source> as of <date>)`. In this repo: (a) Records: PROJECT_HANDOFFS.md beside UNIFIED_STATE.md. Keep UNIFIED_STATE.md as the only live record; turn the others into one-line pointers or archive them with a date. (b) Code and data: actions_usage, backup_repos, fleet_adoption and workflow_health repeat the same GitHub API helper. (c) Restated facts: none found. Link to one pricing or business file instead. (d) In this file: shrink the Value hierarchy block to the tier line marked as a copy of resources/hierarchy.json, the Business analysis block to verdict, score and link, and mark the 'How every agent uses this file' section as a copy of Protocol.md (the 28 copies have drifted into 13 versions). Confirm each finding before changing it. Code fixes go in a draft PR; record-only changes go here.
+
+## Business analysis (1 Dec 2026)
+
+Done by Claude at Tom's request (1 Dec 2026) to rank which projects can be commercialised. Public web sources only, no paid data; figures are estimates to check before any spend. Ranked summary: tom-stening/agent_coordinator analysis/BusinessAnalysis-2026-12-01.md (branch claude/project-thread-22l3ve).
+
+**Verdict: Not for commercialisation.** Commercial score **42/100** (shown for completeness, not ranked).
+Score breakdown: Market 5/25, Competition 3/15, Readiness 10/20, Effort 10/15, Legal risk 9/10, Founder fit 5/15. (Effort and legal risk score higher when they are lower.)
+
+- What it is: Shared GitHub Actions workflows and scripts for upkeep of every repo.
+- Why not: Public repo: keep secrets out. Internal tooling.
+- Maturity: Working; public repo.
 
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
@@ -58,6 +70,10 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-01 21:30 Claude: verified v1.2.0 release; v1 and v1.2.0 both point at main 4629d47, so @v1 callers now get the pre-commit hooks. Releases from Tom's desktop are a per-release exception Tom approves, not a pipeline default. Open list is empty; next pipeline run should pick from new issues.
 - 2026-12-07 15:58 Claude pipeline: first run after the usage pause (Green, tier C). No open issues. Reviewed Dependabot PR #32 (upload-artifact v7.0.2): SHA matches the upstream tag, inputs unchanged in v7, 145 tests, ruff and zizmor clean locally; ready to merge. Needs Tom: merge #32 (a release then carries it to @v1). Next: open list is empty again; pick from new issues.
 - 2026-12-07 15:56 Claude: on Tom's go-ahead squash-merged #32 (7ef72a1), then this record PR #33 (CI billing-locked; local checks clean). @v1 callers get upload-artifact v7.0.2 after the next release, which is Tom's step. Next: pick from new issues.
+- 2026-12-07 18:10 AEDT Claude (dedup thread): added DEDUP-1 (one source of truth) from the 7 Dec duplication audit. Any agent may claim it; the next pipeline pass can take it.
+- 2026-12-07 19:58 AEDT Claude pipeline: level Amber (25% weekly, about 17 points ahead of pace), tier C, so verify-only: no new items, no chaining. Reviewed PR #30 (business analysis record): merges cleanly, but its handoff line sits under Standing rules and its block is longer than DEDUP-1 allows; fixes suggested (https://github.com/tom-stening/ops-automation/pull/30#issuecomment-7476743455). Needs Tom: fix or close #30. Next: DEDUP-1 when the level is Green.
+- 2026-12-01 Claude (Agent Coordinator thread "Rank projects by commercial potential"): added the Business analysis section (commercial score, verdict, market, costs, risks). Record only; no code changed. Next: Tom reads the ranked summary in agent_coordinator analysis/BusinessAnalysis-2026-12-01.md.
+- 2026-12-08 02:05 AEDT Claude: on Tom's go-ahead merged #30 (business analysis) into this branch and moved its handoff line here from Standing rules; squash-merging this record PR to main next. Next: DEDUP-1 when the level is Green.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
