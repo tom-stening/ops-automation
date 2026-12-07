@@ -41,6 +41,17 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Review Dependabot PR #32 (actions/upload-artifact v6.0.0 to v7.0.2 in dependency-audit.yml). Claude review 7 Dec says ready to merge (https://github.com/tom-stening/ops-automation/pull/32#issuecomment-7472070409). Merged 7 Dec on Tom's go-ahead (squash, 7ef72a1).
 - [ ] DEDUP-1 One source of truth, priority low (Tom, 7 Dec 2026). Rule: P9 in tom-stening/agent_coordinator practices/AgentPractices.md; audit: practices/dedup-audit-2026-12-07.md (branch claude/project-thread-bwj2bz, PR #20). Give each fact one home; other places link to it, or carry a marked copy `(copy of <source> as of <date>)`. In this repo: (a) Records: PROJECT_HANDOFFS.md beside UNIFIED_STATE.md. Keep UNIFIED_STATE.md as the only live record; turn the others into one-line pointers or archive them with a date. (b) Code and data: actions_usage, backup_repos, fleet_adoption and workflow_health repeat the same GitHub API helper. (c) Restated facts: none found. Link to one pricing or business file instead. (d) In this file: shrink the Value hierarchy block to the tier line marked as a copy of resources/hierarchy.json, the Business analysis block to verdict, score and link, and mark the 'How every agent uses this file' section as a copy of Protocol.md (the 28 copies have drifted into 13 versions). Confirm each finding before changing it. Code fixes go in a draft PR; record-only changes go here.
 
+## Business analysis (1 Dec 2026)
+
+Done by Claude at Tom's request (1 Dec 2026) to rank which projects can be commercialised. Public web sources only, no paid data; figures are estimates to check before any spend. Ranked summary: tom-stening/agent_coordinator analysis/BusinessAnalysis-2026-12-01.md (branch claude/project-thread-22l3ve).
+
+**Verdict: Not for commercialisation.** Commercial score **42/100** (shown for completeness, not ranked).
+Score breakdown: Market 5/25, Competition 3/15, Readiness 10/20, Effort 10/15, Legal risk 9/10, Founder fit 5/15. (Effort and legal risk score higher when they are lower.)
+
+- What it is: Shared GitHub Actions workflows and scripts for upkeep of every repo.
+- Why not: Public repo: keep secrets out. Internal tooling.
+- Maturity: Working; public repo.
+
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
@@ -72,3 +83,4 @@ This is the one shared record for this project. Every agent reads it before star
 
 ## Standing rules
 No merges to main. Never touch codex/* branches. Included plans only (GitHub Actions: base allowance, wait for the next cycle when it runs out). Summarise other providers' chats; never paste transcripts, credentials or private content. Tom makes consequential choices (spending, access, billing, anything financial, medical or personal).
+- 1 Dec 2026, Claude (Agent Coordinator thread "Rank projects by commercial potential"): added the Business analysis section (commercial score, verdict, market, costs, risks). Record only; no code changed. Next: Tom reads the ranked summary in agent_coordinator analysis/BusinessAnalysis-2026-12-01.md.
