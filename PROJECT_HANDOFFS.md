@@ -1,4 +1,6 @@
-# Project handoffs
+# Project handoffs (archived 16 Dec 2026)
+
+> Archived: no longer updated. The one live record for this repo is [UNIFIED_STATE.md](UNIFIED_STATE.md) (on branch `claude/agent-work-import` until its record PR merges, then `main`). The log below is kept as history only; its "Open work" list is out of date.
 
 Running log of agent work on this repo: what was done, the evidence, and what is
 next. Newest entry first. Public repo: no private details, hostnames or account
