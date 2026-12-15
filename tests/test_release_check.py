@@ -176,6 +176,46 @@ class GitTests(unittest.TestCase):
         for bad in ("v1.2.0", "1.2", "0.1.0", "1.2.3-rc1"):
             self.assertEqual(self.run_main("check-version", bad), 2, bad)
 
+    def next_version(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            rc = r.main(["--repo-root", str(self.repo), "next"])
+        return rc, out.getvalue().strip()
+
+    def test_next_nothing_to_release(self):
+        self.assertEqual(self.next_version(), (1, ""))
+
+    def test_next_patch(self):
+        self.commit(BASE.replace("default: fast", "default: slow"))
+        self.assertEqual(self.next_version(), (0, "1.0.1"))
+
+    def test_next_minor_for_new_input(self):
+        self.commit(BASE.replace("    outputs:", EXTRA.format("default: x")))
+        self.assertEqual(self.next_version(), (0, "1.1.0"))
+
+    def test_next_minor_for_new_workflow_or_script(self):
+        (self.repo / r.WORKFLOW_DIR / "other.yml").write_text("on: workflow_call\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "new workflow")
+        self.assertEqual(self.next_version(), (0, "1.1.0"))
+        self.git("tag", "v1.1.0")
+        (self.repo / "scripts").mkdir()
+        (self.repo / "scripts" / "tool.py").write_text("print(1)\n", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "new script")
+        self.assertEqual(self.next_version(), (0, "1.2.0"))
+
+    def test_next_major_for_breaking_change(self):
+        self.commit(BASE.replace("type: boolean", "type: string"))
+        self.assertEqual(self.next_version(), (0, "2.0.0"))
+
+    def test_next_first_release(self):
+        self.git("tag", "-d", "v1.0.0")
+        self.assertEqual(self.next_version(), (0, "1.0.0"))
+        # A bare major tag such as v1 is not a release on its own.
+        self.git("tag", "v1")
+        self.assertEqual(self.next_version(), (0, "1.0.0"))
+
 
 if __name__ == "__main__":
     unittest.main()

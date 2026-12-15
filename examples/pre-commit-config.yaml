@@ -1,0 +1,15 @@
+# Copy to .pre-commit-config.yaml at the root of any repo, then run once:
+#   pip install pre-commit && pre-commit install
+# The same checks the shared workflows run in Actions then run on each commit,
+# with the same tool versions. See docs/PRE_COMMIT.md.
+repos:
+  - repo: https://github.com/tom-stening/ops-automation
+    # A full release tag (v1.2.0 is the first with these hooks), not v1 or
+    # main: pre-commit caches by rev, so a moving ref would go stale.
+    # `pre-commit autoupdate` moves it to the latest release.
+    rev: v1.2.0
+    hooks:
+      - id: ops-gitleaks      # every repo: blocks a staged credential
+      - id: ops-zizmor        # repos with GitHub Actions workflows
+      - id: ops-ruff-check    # Python repos
+      - id: ops-ruff-format   # Python repos (rewrites files; re-add and commit)

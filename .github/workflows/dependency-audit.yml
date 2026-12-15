@@ -5,7 +5,9 @@ name: Python dependency audit (shared)
 # was installed. pip-audit runs from its own virtualenv, so its own
 # dependencies aren't mixed into the result. Fails on any known vulnerability
 # unless `fail-on-vulnerability` is false. Also lists each package's licence
-# (maintenance task Q-03) and can fail on licences you name.
+# (maintenance task Q-03) and can fail on licences you name. With `sbom` on
+# (the default) it also saves the audited packages as a CycloneDX SBOM, a
+# dated inventory kept as a workflow artifact for the Q-01 review.
 
 on:
   workflow_call:
@@ -28,9 +30,18 @@ on:
       fail-on-vulnerability:
         type: boolean
         default: true
+      sbom:
+        description: "Save the audited packages as a CycloneDX JSON SBOM and upload it as a workflow artifact"
+        type: boolean
+        default: true
+      sbom-retention-days:
+        description: "Days to keep the SBOM artifact (1-90). Short by default to save storage."
+        type: number
+        default: 30
       pip-audit-version:
+        description: "Empty (default) installs the hash-locked version in ops-automation's requirements/audit-tools.txt. A version here installs that release without hash checking."
         type: string
-        default: "2.10.1"
+        default: ""
       licence-report:
         description: "Add a table of installed packages and their licences to the job summary (task Q-03)"
         type: boolean
@@ -40,8 +51,13 @@ on:
         type: string
         default: ""
       pip-licenses-version:
+        description: "As pip-audit-version: empty uses the hash-locked version."
         type: string
-        default: "5.5.5"
+        default: ""
+      ops-ref:
+        description: "Branch or tag of ops-automation to read the hash-locked tool list from. Match the ref after @ in your 'uses:' line."
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -54,13 +70,42 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
+
+      - name: Fetch the hash-locked tool list
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tom-stening/ops-automation
+          ref: ${{ inputs.ops-ref }}
+          path: .ops-automation-tools
+          sparse-checkout: requirements
+          persist-credentials: false
+
+      # Every file pip-audit and pip-licenses pull in is checked against a
+      # recorded sha256, so a re-uploaded or tampered PyPI file can't run here.
+      - name: Install audit tools
+        id: tools
+        env:
+          PIP_AUDIT_VERSION: ${{ inputs.pip-audit-version }}
+          PIP_LICENSES_VERSION: ${{ inputs.pip-licenses-version }}
+          LOCK: ${{ github.workspace }}/.ops-automation-tools/requirements/audit-tools.txt
+        run: |
+          python -m venv "$RUNNER_TEMP/audit-venv"
+          pip="$RUNNER_TEMP/audit-venv/bin/pip"
+          if [ -z "$PIP_AUDIT_VERSION$PIP_LICENSES_VERSION" ] && [ -f "$LOCK" ]; then
+            "$pip" install --quiet --require-hashes --no-deps --only-binary=:all: -r "$LOCK"
+          else
+            echo "::warning::Installing pip-audit and pip-licenses without hash checking (a version input is set, or ops-ref has no requirements/audit-tools.txt)."
+            "$pip" install --quiet \
+              "pip-audit==${PIP_AUDIT_VERSION:-2.10.1}" "pip-licenses==${PIP_LICENSES_VERSION:-5.5.5}"
+          fi
+          rm -rf "$GITHUB_WORKSPACE/.ops-automation-tools"
 
       - name: Install project into a clean virtualenv
         id: install
@@ -79,16 +124,6 @@ jobs:
             echo "::warning::The packages above are installed from a URL and are not audited."
           fi
           echo "Installed $(wc -l < "$RUNNER_TEMP/frozen.txt") pinned packages."
-
-      - name: Install audit tools
-        id: tools
-        env:
-          PIP_AUDIT_VERSION: ${{ inputs.pip-audit-version }}
-          PIP_LICENSES_VERSION: ${{ inputs.pip-licenses-version }}
-        run: |
-          python -m venv "$RUNNER_TEMP/audit-venv"
-          "$RUNNER_TEMP/audit-venv/bin/pip" install --quiet \
-            "pip-audit==${PIP_AUDIT_VERSION}" "pip-licenses==${PIP_LICENSES_VERSION}"
 
       - name: Licence report
         if: inputs.licence-report || inputs.licence-fail-on != ''
@@ -144,3 +179,42 @@ jobs:
             echo "::error::pip-audit found known vulnerabilities (see the job summary)."
             exit "$status"
           fi
+
+      # Same package set and pip-audit run as above, written as CycloneDX JSON.
+      # A vulnerability found doesn't stop the SBOM; the step above reports it.
+      - name: SBOM (CycloneDX)
+        id: sbom
+        if: ${{ inputs.sbom && !cancelled() && steps.tools.outcome == 'success' }}
+        env:
+          IGNORE_VULNS: ${{ inputs.ignore-vulns }}
+          WORKDIR: ${{ inputs.working-directory }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/frozen.txt" ]; then
+            echo "No third-party packages installed; no SBOM written."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/sbom"
+          out="$RUNNER_TEMP/sbom/sbom.cdx.json"
+          args=(--requirement "$RUNNER_TEMP/frozen.txt" --no-deps --disable-pip --progress-spinner off)
+          for id in $IGNORE_VULNS; do args+=(--ignore-vuln "$id"); done
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" "${args[@]}" --format cyclonedx-json --output "$out" || true
+          if [ ! -s "$out" ]; then
+            echo "::warning::pip-audit did not write an SBOM."
+            exit 0
+          fi
+          # One artifact per project folder, so a caller auditing several
+          # folders in one run doesn't get a name clash.
+          slug=$(printf '%s' "$WORKDIR" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^[-.]*//; s/-*$//')
+          echo "name=sbom-cyclonedx${slug:+-$slug}" >> "$GITHUB_OUTPUT"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+          printf '\nSBOM: %s packages, saved as the `sbom-cyclonedx%s` artifact.\n' \
+            "$(wc -l < "$RUNNER_TEMP/frozen.txt")" "${slug:+-$slug}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload SBOM
+        if: ${{ !cancelled() && steps.sbom.outputs.path != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.sbom.outputs.name }}
+          path: ${{ steps.sbom.outputs.path }}
+          retention-days: ${{ inputs.sbom-retention-days }}
+          if-no-files-found: warn

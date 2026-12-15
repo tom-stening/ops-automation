@@ -1,0 +1,4 @@
+# Tools dependency-audit.yml installs into its own virtualenv. Compile the
+# hash-locked audit-tools.txt from this file; see requirements/README.md.
+pip-audit==2.10.1
+pip-licenses==5.5.5

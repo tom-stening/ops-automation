@@ -2,7 +2,7 @@
 
 _Document type: Recurring maintenance cadence_
 _Status: Active_
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 ## Purpose
 
@@ -13,6 +13,7 @@ The shared workflows in this repo automate the routine:
 
 - `dependency-audit.yml` runs W-01 every week and lists dependency licences for Q-03.
 - `secret-scan.yml` checks every push and pull request for committed credentials.
+- `scorecard.yml` scores each repo's security settings for Q-01 (OpenSSF Scorecard).
 - `maintenance-reminder.yml` opens a checklist issue each month and quarter, built
   from the **Weekly**, **Monthly** and **Quarterly Tasks** sections below. Keep
   those headings, and write each task as a `- ` bullet so it becomes a checkbox.
@@ -56,6 +57,8 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 - Review any domain-specific data sources (APIs, databases, reference data) for
   freshness and correctness.
 - File issues for any outdated data sources before the next release.
+- If `python scripts/release_check.py next` suggests a version, run *Actions → Release*
+  so repos pinned to `@v1` get what has merged since the last release.
 
 ### M-02 — Off-GitHub Backup
 
@@ -82,6 +85,10 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 
 - Review the main architecture and foundation documentation for accuracy.
 - Confirm open issues are triaged.
+- Read the OpenSSF Scorecard summary from `scorecard.yml` and fix, or record why
+  not, each check scoring under 5 (token permissions, pinned actions, branch protection).
+- Download the latest `sbom-cyclonedx` artifact from `dependency-audit.yml` on the
+  default branch and keep it with the review as the record of what ran in production.
 
 ### Q-02 — AI Output Verification Audit
 

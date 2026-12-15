@@ -18,15 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: ruff
         run: |
-          pip install --quiet "ruff==0.17.5"
+          pip install --quiet --require-hashes --no-deps --only-binary=:all: -r requirements/ci-tools.txt
           ruff check .
           ruff format --check .
       - name: actionlint (checksum-verified)
@@ -42,7 +42,6 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
       - name: zizmor (workflow security audit)
         run: |
-          pip install --quiet "zizmor==1.33.0"
           zizmor --offline --format github .
 
   test:
@@ -53,10 +52,10 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Unit tests
@@ -78,11 +77,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Compare with the latest release
@@ -91,6 +90,13 @@ jobs:
             echo "::warning title=Breaking interface change::Merging this needs a new major release. See the job summary."
           fi
           { echo "### Workflow interface vs latest release"; echo; cat "$RUNNER_TEMP/compat.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Unreleased changes on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if version=$(python scripts/release_check.py next 2> "$RUNNER_TEMP/next.txt"); then
+            echo "::notice title=Unreleased changes::Callers pinned to @v1 don't have these yet. Run Actions > Release (suggested v$version)."
+            { echo "### Unreleased since the last release"; echo; cat "$RUNNER_TEMP/next.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Run the shared workflows themselves, the way a calling repo would.
   self-secret-scan:
@@ -114,7 +120,9 @@ jobs:
       working-directory: tests/fixtures/audit-project
       install-command: pip install -r requirements.txt
       fail-on-vulnerability: false
+      sbom-retention-days: 1
       licence-fail-on: AGPL
+      ops-ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
   self-python-ci:
     uses: ./.github/workflows/python-ci.yml
