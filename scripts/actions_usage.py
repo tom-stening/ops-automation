@@ -39,7 +39,6 @@ import os
 import re
 import sys
 import urllib.parse
-import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path

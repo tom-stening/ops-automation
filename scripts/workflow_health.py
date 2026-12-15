@@ -47,7 +47,6 @@ import re
 import sys
 import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import asdict, dataclass, field
 
 from github_api import API_URL, Api, find_token, list_owner_repos
