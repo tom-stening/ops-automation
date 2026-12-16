@@ -34,19 +34,17 @@ import base64
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-DEFAULT_API = "https://api.github.com"
+from github_api import API_URL, Api, find_token, list_owner_repos
+
+DEFAULT_API = API_URL
 DEFAULT_SOURCE = "tom-stening/ops-automation"
 SOURCE_WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
-LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 TAG_RE = re.compile(r"^v\d+(\.\d+){0,2}$")
 JOB_KEY_RE = re.compile(r"^(\s+)([A-Za-z_][\w-]*)\s*:\s*$")
@@ -163,64 +161,6 @@ def mentions_source(text: str, source: str) -> bool:
 # ── GitHub API ──────────────────────────────────────────────────────────────
 
 
-def find_token() -> str:
-    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
-        if os.environ.get(name):
-            return os.environ[name]
-    if shutil.which("gh"):
-        try:
-            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
-        if out.returncode == 0:
-            return out.stdout.strip()
-    return ""
-
-
-class Api:
-    def __init__(self, base: str, token: str) -> None:
-        self.base = base.rstrip("/")
-        self.token = token
-
-    def request(self, url: str) -> tuple[object, str]:
-        if not url.startswith("https://"):
-            url = self.base + url
-        if urllib.parse.urlsplit(url).scheme != "https":
-            raise ValueError(f"refusing non-HTTPS API URL: {url}")
-        req = urllib.request.Request(url)  # noqa: S310 - scheme checked above
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
-        req.add_header("User-Agent", "ops-automation-fleet-adoption")
-        if self.token:
-            req.add_header("Authorization", f"Bearer {self.token}")
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            return json.load(resp), resp.headers.get("Link", "") or ""
-
-    def get(self, url: str) -> object:
-        return self.request(url)[0]
-
-    def get_all(self, url: str) -> list[dict]:
-        items: list[dict] = []
-        next_url: str | None = url
-        while next_url:
-            page, link = self.request(next_url)
-            if not isinstance(page, list):
-                raise ValueError(f"expected a list from {next_url}")
-            items.extend(page)
-            m = LINK_NEXT_RE.search(link)
-            next_url = m.group(1) if m else None
-        return items
-
-
-def list_owner_repos(api: Api, owner: str) -> list[dict]:
-    if api.token:
-        repos = api.get_all("/user/repos?per_page=100&affiliation=owner,organization_member")
-        repos = [r for r in repos if r["owner"]["login"].lower() == owner.lower()]
-        if repos:
-            return repos
-    return api.get_all(f"/users/{owner}/repos?per_page=100&type=owner")
-
-
 def check_repo(api: Api, repo: str, source: str, shared: dict[str, bool]) -> RepoAdoption:
     result = RepoAdoption(repo)
     try:
@@ -322,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         p.error("give --owner or at least one --repo")
 
     shared = shared_workflows()
-    api = Api(args.api_url, find_token())
+    api = Api(args.api_url, find_token(), "ops-automation-fleet-adoption")
     names = list(args.repo)
     if args.owner:
         try:

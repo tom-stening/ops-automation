@@ -57,7 +57,7 @@ class FakeApi(m.Api):
         super().__init__("https://api.example.test", "")
         self.routes = routes
 
-    def request(self, url: str) -> tuple[object, str]:
+    def request(self, method: str, url: str) -> tuple[object, str]:
         path = url.removeprefix(self.base)
         if path not in self.routes:
             raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)  # type: ignore[arg-type]

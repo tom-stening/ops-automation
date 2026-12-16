@@ -9,6 +9,11 @@ from types import ModuleType
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 
+# Scripts import shared sibling modules (github_api), as they do when run as
+# ``python scripts/<name>.py``.
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
 
 def load_script(name: str) -> ModuleType:
     if name in sys.modules:

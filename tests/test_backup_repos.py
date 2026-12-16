@@ -12,6 +12,7 @@ from unittest import mock
 from tests.helpers import load_script
 
 m = load_script("backup_repos")
+github_api = load_script("github_api")
 
 
 def run(*args: str, cwd: Path | None = None) -> str:
@@ -205,13 +206,13 @@ class TokenAndApiTests(unittest.TestCase):
         def fake(req, timeout):
             return Resp(req.full_url)
 
-        with mock.patch.object(m.urllib.request, "urlopen", side_effect=fake):
+        with mock.patch.object(github_api.urllib.request, "urlopen", side_effect=fake):
             self.assertEqual(m.list_owner_repos("me", "https://api.example", "t", False), ["me/a"])
             self.assertEqual(m.list_owner_repos("me", "https://api.example", "t", True), ["me/a", "me/b"])
 
     def test_api_refuses_plain_http(self) -> None:
         with self.assertRaises(ValueError):
-            m.api_get_all("http://api.example/x", "t")
+            m.Api("http://api.example", "t").get_all("/x")
 
 
 if __name__ == "__main__":

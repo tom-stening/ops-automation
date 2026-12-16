@@ -207,6 +207,8 @@ jobs:
           slug=$(printf '%s' "$WORKDIR" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^[-.]*//; s/-*$//')
           echo "name=sbom-cyclonedx${slug:+-$slug}" >> "$GITHUB_OUTPUT"
           echo "path=$out" >> "$GITHUB_OUTPUT"
+          # The backticks are Markdown for the step summary, not command substitution.
+          # shellcheck disable=SC2016
           printf '\nSBOM: %s packages, saved as the `sbom-cyclonedx%s` artifact.\n' \
             "$(wc -l < "$RUNNER_TEMP/frozen.txt")" "${slug:+-$slug}" >> "$GITHUB_STEP_SUMMARY"
 
