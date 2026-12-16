@@ -44,18 +44,16 @@ import datetime
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import asdict, dataclass, field
 
-DEFAULT_API = "https://api.github.com"
+from github_api import API_URL, Api, find_token, list_owner_repos
+
+DEFAULT_API = API_URL
 INACTIVITY_DAYS = 60
 DEFAULT_STALE_DAYS = 45
-LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
 ON_KEY_RE = re.compile(r"""^(?:on|"on"|'on'|true)\s*:(.*)$""")
 TOP_KEY_RE = re.compile(r"^[^\s#-]")
 INLINE_SCHEDULE_RE = re.compile(r"[\[{,\s]schedule\s*[,\]}:]")
@@ -91,72 +89,6 @@ class RepoHealth:
 
 
 # ── GitHub API ──────────────────────────────────────────────────────────────
-
-
-def find_token() -> str:
-    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
-        if os.environ.get(name):
-            return os.environ[name]
-    if shutil.which("gh"):
-        try:
-            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
-        if out.returncode == 0:
-            return out.stdout.strip()
-    return ""
-
-
-class Api:
-    def __init__(self, base: str, token: str) -> None:
-        self.base = base.rstrip("/")
-        self.token = token
-
-    def request(self, method: str, url: str) -> tuple[object, str]:
-        if not url.startswith("https://"):
-            url = self.base + url
-        if urllib.parse.urlsplit(url).scheme != "https":
-            raise ValueError(f"refusing non-HTTPS API URL: {url}")
-        req = urllib.request.Request(url, method=method)  # noqa: S310 - scheme checked above
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
-        req.add_header("User-Agent", "ops-automation-workflow-health")
-        if self.token:
-            req.add_header("Authorization", f"Bearer {self.token}")
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            raw = resp.read()
-            link = resp.headers.get("Link", "") or ""
-        return (json.loads(raw) if raw else None), link
-
-    def get(self, url: str) -> object:
-        return self.request("GET", url)[0]
-
-    def get_all(self, url: str, key: str | None = None) -> list[dict]:
-        """GET every page of a list. ``key`` names the list inside an object response."""
-        items: list[dict] = []
-        next_url: str | None = url
-        while next_url:
-            page, link = self.request("GET", next_url)
-            if key is not None:
-                page = page.get(key, []) if isinstance(page, dict) else None
-            if not isinstance(page, list):
-                raise ValueError(f"expected a list from {next_url}")
-            items.extend(page)
-            m = LINK_NEXT_RE.search(link)
-            next_url = m.group(1) if m else None
-        return items
-
-    def put(self, url: str) -> None:
-        self.request("PUT", url)
-
-
-def list_owner_repos(api: Api, owner: str) -> list[dict]:
-    if api.token:
-        repos = api.get_all("/user/repos?per_page=100&affiliation=owner,organization_member")
-        repos = [r for r in repos if r["owner"]["login"].lower() == owner.lower()]
-        if repos:
-            return repos
-    return api.get_all(f"/users/{owner}/repos?per_page=100&type=owner")
 
 
 # ── checks ──────────────────────────────────────────────────────────────────
@@ -316,7 +248,7 @@ def main(argv: list[str] | None = None, now: datetime.datetime | None = None) ->
     if args.enable and not token:
         print("--enable needs a token with Actions: write", file=sys.stderr)
         return 2
-    api = Api(args.api_url, token)
+    api = Api(args.api_url, token, "ops-automation-workflow-health")
     now = now or datetime.datetime.now(datetime.UTC)
 
     try:

@@ -144,7 +144,9 @@ python scripts/release_check.py next              # suggested next version and w
 ## Scripts
 
 All scripts use the Python standard library only (3.11 or newer) and can be run
-locally against any repo:
+locally against any repo. Run them from a checkout of this repo: the scripts that
+call the GitHub API share `scripts/github_api.py` (token lookup, https-only
+requests, pagination), so copying one script on its own won't work.
 
 ```bash
 OPS_REPO_ROOT=../RuleSet python scripts/triage_emails.py --dry-run

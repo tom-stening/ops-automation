@@ -50,13 +50,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.parse
-import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import github_api
+from github_api import Api, find_token
+
 SET_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-LINK_NEXT_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
+USER_AGENT = "ops-automation-backup"
 DEFAULT_KEEP = 12
 
 
@@ -79,55 +80,14 @@ class RepoResult:
 # ── GitHub API ──────────────────────────────────────────────────────────────
 
 
-def find_token() -> str:
-    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
-        if os.environ.get(name):
-            return os.environ[name]
-    if shutil.which("gh"):
-        try:
-            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
-        if out.returncode == 0:
-            return out.stdout.strip()
-    return ""
-
-
-def api_get_all(url: str, token: str) -> list[dict]:
-    """GET a paginated GitHub API list, following ``Link: rel="next"``."""
-    items: list[dict] = []
-    next_url: str | None = url
-    while next_url:
-        if urllib.parse.urlsplit(next_url).scheme != "https":
-            raise ValueError(f"refusing non-HTTPS API URL: {next_url}")
-        req = urllib.request.Request(next_url)  # noqa: S310 - scheme checked above
-        req.add_header("Accept", "application/vnd.github+json")
-        req.add_header("X-GitHub-Api-Version", "2022-11-28")
-        req.add_header("User-Agent", "ops-automation-backup")
-        if token:
-            req.add_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            page = json.load(resp)
-            link = resp.headers.get("Link", "") or ""
-        if not isinstance(page, list):
-            raise ValueError(f"expected a list from {next_url}")
-        items.extend(page)
-        m = LINK_NEXT_RE.search(link)
-        next_url = m.group(1) if m else None
-    return items
-
-
 def list_owner_repos(owner: str, api_url: str, token: str, include_forks: bool) -> list[str]:
     """Repos owned by ``owner``: private ones too when the token can see them."""
-    if token:
-        url = f"{api_url}/user/repos?per_page=100&affiliation=owner,organization_member"
-        repos = [r for r in api_get_all(url, token) if r["owner"]["login"].lower() == owner.lower()]
-    else:
-        repos = api_get_all(f"{api_url}/users/{owner}/repos?per_page=100&type=owner", token)
+    repos = github_api.list_owner_repos(Api(api_url, token, USER_AGENT), owner)
     return sorted(r["full_name"] for r in repos if include_forks or not r.get("fork"))
 
 
 def save_metadata(repo: str, out_dir: Path, api_url: str, token: str) -> list[str]:
+    api = Api(api_url, token, USER_AGENT)
     stem = repo.replace("/", "__")
     saved = []
     for kind, path in (
@@ -136,7 +96,7 @@ def save_metadata(repo: str, out_dir: Path, api_url: str, token: str) -> list[st
         ("review-comments", f"/repos/{repo}/pulls/comments?per_page=100"),
         ("releases", f"/repos/{repo}/releases?per_page=100"),
     ):
-        data = api_get_all(api_url + path, token)
+        data = api.get_all(path)
         name = f"{stem}.{kind}.json"
         (out_dir / name).write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
         saved.append(name)

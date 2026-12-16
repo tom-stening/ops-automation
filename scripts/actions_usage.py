@@ -37,16 +37,14 @@ import datetime
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import urllib.parse
-import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-API_URL = "https://api.github.com"
+from github_api import API_URL, Api, find_token
+
 CRON_LINE_RE = re.compile(r"""^\s*-?\s*cron:\s*["']?([^"'#]+?)["']?\s*(?:#.*)?$""")
 MONTH_DAYS = 30
 YEAR = 2025  # any non-leap year
@@ -182,32 +180,13 @@ def cmd_schedules(repo_root: Path, folders: list[str], max_per_day: float, minut
 # --- Billing usage ---------------------------------------------------------
 
 
-def find_token() -> str:
-    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
-        if os.environ.get(name):
-            return os.environ[name]
-    if shutil.which("gh"):
-        try:
-            out = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=20)
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
-        if out.returncode == 0:
-            return out.stdout.strip()
-    return ""
-
-
 def fetch_usage(user: str, year: int, month: int, token: str, api_url: str = API_URL) -> dict:
     query = urllib.parse.urlencode({"year": year, "month": month})
-    url = f"{api_url}/users/{urllib.parse.quote(user)}/settings/billing/usage?{query}"
-    if urllib.parse.urlsplit(url).scheme != "https":
-        raise ValueError("API URL must be https")
-    req = urllib.request.Request(url)  # noqa: S310 - scheme checked above
-    req.add_header("Accept", "application/vnd.github+json")
-    req.add_header("X-GitHub-Api-Version", "2022-11-28")
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-        return json.load(resp)
+    path = f"/users/{urllib.parse.quote(user)}/settings/billing/usage?{query}"
+    data = Api(api_url, token, "ops-automation-actions-usage").get(path)
+    if not isinstance(data, dict):
+        raise ValueError("unexpected billing usage response")
+    return data
 
 
 @dataclass
