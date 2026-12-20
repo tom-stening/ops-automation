@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 7 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 21 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -67,6 +67,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-08 02:05 AEDT Claude: on Tom's go-ahead merged #30 (business analysis) into this branch and moved its handoff line here from Standing rules; squash-merging this record PR to main next. Next: DEDUP-1 when the level is Green.
 - 2026-12-16 07:55 AEDT Claude pipeline: Green (21% weekly), tier C. DEDUP-1: opened draft PR #35 (scripts/github_api.py replaces 4 copies of find_token and 3 of the request/pagination code and list_owner_repos; 151 tests, ruff, zizmor clean locally); archived PROJECT_HANDOFFS.md with a pointer here; shrank the Value hierarchy and Business analysis blocks to marked copies. Next: review #35; the Protocol.md copy marker waits on agent_coordinator.
 - 2026-12-16 15:45 AEDT Claude: on Tom's go-ahead squash-merged #35 (5778c31; also fixes the actionlint SC2016 lint failure that was red on main), then this record PR #36. @v1 callers get the shared helper after the next release, which is Tom's step. Next: the DEDUP-1 Protocol.md marker, once agent_coordinator's Protocol.md holds that section.
+- 2026-12-21 05:15 AEDT Claude pipeline: first run after the usage pause (reading stale, so Green per the run rules; tier C). No open issues or PRs, and the only open item (DEDUP-1 Protocol.md marker) still waits: agent_coordinator's Protocol.md has no 'How every agent uses this file' section yet. Verified main f285b5b: 151 tests, ruff and zizmor clean locally, CI green; v1.3.0 (16 Dec) is out and v1 points at main. Next: pick from new issues; nothing needs Tom.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 This is the one shared record for this project. Every agent reads it before starting and updates it when finishing, so any agent can pick up from any other.
