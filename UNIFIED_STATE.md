@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 21 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 22 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -69,6 +69,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-16 15:45 AEDT Claude: on Tom's go-ahead squash-merged #35 (5778c31; also fixes the actionlint SC2016 lint failure that was red on main), then this record PR #36. @v1 callers get the shared helper after the next release, which is Tom's step. Next: the DEDUP-1 Protocol.md marker, once agent_coordinator's Protocol.md holds that section.
 - 2026-12-21 05:15 AEDT Claude pipeline: first run after the usage pause (reading stale, so Green per the run rules; tier C). No open issues or PRs, and the only open item (DEDUP-1 Protocol.md marker) still waits: agent_coordinator's Protocol.md has no 'How every agent uses this file' section yet. Verified main f285b5b: 151 tests, ruff and zizmor clean locally, CI green; v1.3.0 (16 Dec) is out and v1 points at main. Next: pick from new issues; nothing needs Tom.
 - 2026-12-21 11:42 AEDT Claude: on Tom's ask, finished DEDUP-1. Opened agent_coordinator draft PR #26 putting the shared-record rules in Protocol.md (needs Tom: merge it, as main merges there are his), marked this file's 'How every agent uses this file' section as a copy of it, and ticked DEDUP-1. Next: other projects' records can be refreshed from Protocol.md once #26 merges.
+- 2026-12-22 07:55 AEDT Claude pipeline: level Amber, tier C, so verify-only: no new items, no chaining. No open items, issues or PRs apart from record PR #38, which merges cleanly. 151 tests, ruff and zizmor clean locally; v1 and v1.3.0 both point at main f285b5b. Still waiting: agent_coordinator PR #26 (needs Tom to merge). Next: pick from new issues when the level is Green.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 (copy of tom-stening/agent_coordinator Protocol.md, section "Shared project record", as of 2026-12-21; source in draft PR #26 there until it merges. Refresh from the source rather than editing here.)
