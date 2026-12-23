@@ -43,6 +43,13 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 
 Not for commercialisation; commercial score 42/100 (internal tooling). Full analysis and ranking: tom-stening/agent_coordinator analysis/BusinessAnalysis-2026-12-01.md (branch claude/project-thread-22l3ve).
 
+## Folded projects (23 Dec 2026)
+
+Tom folded these projects into this one on 23 Dec 2026. Their repos stay as they are, with a README note pointing here. No code was moved. Start new work on them here, as an item in this record. Status comes from each repo's own docs and file list; nothing was re-run.
+
+- **HostGauge** (tom-stening/HostGauge, public, formerly runtime-guard): Python library with no dependencies that says whether memory pressure comes from your own process or from the rest of the host. It has a CLI, a pytest guard and WSL 2 helpers. Its May 2026 gap analysis calls it pilot-ready, with 868 tests. Open: Polars, Dask and Ray integrations, fleet automation, and benchmarks. Many other repos carry or refer to this guard, so check them before changing its interface.
+- **WslSentinel** (tom-stening/WslSentinel, public, formerly wsl-system-guard): user-level systemd service that watches memory and swap across WSL and signals each git repo through `.git/wsl-system-guard-state.json` and an optional `.wsl-system-guard-action` hook. Small and standalone, one test file. It overlaps with HostGauge: the service watches the host, the library watches one process.
+
 ## Handoffs
 One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-11-30 Claude: created this file from the full Codex, Gemini and ChatGPT history pass and the repo; next is the first unclaimed item above.
@@ -71,6 +78,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-21 11:42 AEDT Claude: on Tom's ask, finished DEDUP-1. Opened agent_coordinator draft PR #26 putting the shared-record rules in Protocol.md (needs Tom: merge it, as main merges there are his), marked this file's 'How every agent uses this file' section as a copy of it, and ticked DEDUP-1. Next: other projects' records can be refreshed from Protocol.md once #26 merges.
 - 2026-12-22 07:55 AEDT Claude pipeline: level Amber, tier C, so verify-only: no new items, no chaining. No open items, issues or PRs apart from record PR #38, which merges cleanly. 151 tests, ruff and zizmor clean locally; v1 and v1.3.0 both point at main f285b5b. Still waiting: agent_coordinator PR #26 (needs Tom to merge). Next: pick from new issues when the level is Green.
 - 2026-12-22 08:55 AEDT Claude: on Tom's go-ahead merged agent_coordinator PR #26 (2d97b60), so Protocol.md on main there now holds the shared-record rules and this file's copy points at a live source. Next: other projects' records can be refreshed from it; pick from new issues here when the level is Green.
+- 2026-12-23 AEDT Claude (Agent Coordinator thread "Decide which projects to combine or pin"): added the "Folded projects" section after Tom approved it. Record only, no code changed.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 (copy of tom-stening/agent_coordinator Protocol.md, section "Shared project record", as of 2026-12-21. Refresh from the source rather than editing here.)
