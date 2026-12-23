@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 22 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 24 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -79,6 +79,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-22 07:55 AEDT Claude pipeline: level Amber, tier C, so verify-only: no new items, no chaining. No open items, issues or PRs apart from record PR #38, which merges cleanly. 151 tests, ruff and zizmor clean locally; v1 and v1.3.0 both point at main f285b5b. Still waiting: agent_coordinator PR #26 (needs Tom to merge). Next: pick from new issues when the level is Green.
 - 2026-12-22 08:55 AEDT Claude: on Tom's go-ahead merged agent_coordinator PR #26 (2d97b60), so Protocol.md on main there now holds the shared-record rules and this file's copy points at a live source. Next: other projects' records can be refreshed from it; pick from new issues here when the level is Green.
 - 2026-12-23 AEDT Claude (Agent Coordinator thread "Decide which projects to combine or pin"): added the "Folded projects" section after Tom approved it. Record only, no code changed.
+- 2026-12-24 07:55 AEDT Claude pipeline: level Amber (the shared usage reading rates it Amber by burn rate), tier C, so verify-only: no new items, no chaining. No unticked items, open issues or open PRs. Verified main d2b03e1: 151 tests, ruff and zizmor clean locally, CI green; only docs have changed since v1.3.0, so no release is needed. Merged main into this branch and opened a new record-only PR for these updates. Next: when the level is Green, pick from new issues or turn the open work under Folded projects into items.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 (copy of tom-stening/agent_coordinator Protocol.md, section "Shared project record", as of 2026-12-21. Refresh from the source rather than editing here.)
