@@ -2,7 +2,8 @@ name: Scheduled workflow health (shared)
 
 # Reusable workflow. Reports scheduled workflows that GitHub has disabled after
 # 60 days without repository activity (public repos), and those within
-# `stale-days` of it, and can re-enable them. Results go to the job summary.
+# `stale-days` of it, and can re-enable them. Also reports workflows whose latest
+# run on the default branch failed. Results go to the job summary.
 #
 # Run it from a repo that stays active (for example ops-automation itself),
 # because a monthly job in a quiet repo is switched off along with the rest.
@@ -30,7 +31,7 @@ on:
         type: boolean
         default: false
       fail-on:
-        description: "disabled (default), any (also at-risk), or none"
+        description: "disabled (default), any (also at-risk and failing), or none"
         type: string
         default: disabled
       ops-ref:
