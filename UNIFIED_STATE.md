@@ -40,6 +40,8 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] Review PR #35 (shared GitHub API helper for the scripts, DEDUP-1 b). CI green; squash-merged 16 Dec on Tom's go-ahead (5778c31).
 - [ ] HG-1 HostGauge: CI on main has been red since May. The stress tests run in a hardcoded home folder, and newer ruff releases check many more rules by default. Fix both and update the action pins. (claimed: claude-pipeline, 2026-12-25)
 - [ ] WS-1 WslSentinel: the installed `wsl-system-guard` command crashes on start, repos stay marked "critical" after pressure ends, the cooldown hides a warning turning critical, one unwritable repo stops the daemon, and events.jsonl grows without limit. Fix and test each. (claimed: claude-pipeline, 2026-12-25)
+- [ ] HG-2 HostGauge: the documented Polars demo crashes in its first phase. (claimed: claude-pipeline, 2026-12-25)
+- [ ] OPS-1 Report repos whose default-branch CI is red. HostGauge's was red for seven months unnoticed, because workflow_health.py only looks at disabled schedules. (claimed: claude-pipeline, 2026-12-25)
 
 ## Business analysis (1 Dec 2026)
 
