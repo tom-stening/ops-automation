@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find scheduled workflows that GitHub has turned off, or is about to.
+"""Find scheduled workflows that GitHub has turned off, and workflows left failing.
 
 In a public repository GitHub disables scheduled workflows after 60 days
 without repository activity. The weekly dependency audit, secret scan or
@@ -11,7 +11,10 @@ For each repository this script:
 2. for a public repository whose last push is older than ``--stale-days``
    (default 45), reads each active workflow file and reports the ones with a
    ``schedule:`` trigger as at risk, with the days left before the 60-day cut-off;
-3. with ``--enable``, turns the inactivity-disabled workflows back on
+3. reports each active workflow whose latest finished run on the default branch
+   failed, with the date it started failing (from the newest 100 runs, so the
+   date can be earlier than shown; pull request runs don't count);
+4. with ``--enable``, turns the inactivity-disabled workflows back on
    (``PUT /repos/{repo}/actions/workflows/{id}/enable``).
 
 Re-enabling does not count as activity, so an at-risk repo still needs a commit
@@ -32,7 +35,7 @@ schedule check); ``--enable`` needs "Actions: write". Without a token only
 public repositories can be read, and ``--enable`` is refused.
 
 Standard library only; Python 3.11+. Exit codes: 0 when nothing is disabled
-(at-risk repos are warnings unless ``--fail-on any``), 1 when a workflow is
+(at-risk and failing workflows are warnings unless ``--fail-on any``), 1 when a workflow is
 still disabled, 2 on usage or API errors.
 """
 
@@ -57,6 +60,7 @@ DEFAULT_STALE_DAYS = 45
 ON_KEY_RE = re.compile(r"""^(?:on|"on"|'on'|true)\s*:(.*)$""")
 TOP_KEY_RE = re.compile(r"^[^\s#-]")
 INLINE_SCHEDULE_RE = re.compile(r"[\[{,\s]schedule\s*[,\]}:]")
+FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
 NESTED_SCHEDULE_RE = re.compile(r"^\s+schedule\s*:")
 
 
@@ -68,6 +72,8 @@ class WorkflowStatus:
     id: int
     scheduled: bool = False
     reenabled: bool = False
+    failing_since: str = ""
+    run_url: str = ""
 
 
 @dataclass
@@ -79,6 +85,7 @@ class RepoHealth:
     days_since_push: int | None = None
     disabled: list[WorkflowStatus] = field(default_factory=list)
     at_risk: list[WorkflowStatus] = field(default_factory=list)
+    failing: list[WorkflowStatus] = field(default_factory=list)
     error: str = ""
 
     @property
@@ -135,6 +142,30 @@ def workflow_scheduled(api: Api, repo: str, path: str, ref: str) -> bool:
     return has_schedule(base64.b64decode(data.get("content", "")).decode("utf-8", "replace"))
 
 
+def find_failing(api: Api, repo: str, branch: str, active: list[WorkflowStatus]) -> list[WorkflowStatus]:
+    """Active workflows whose latest finished run on ``branch`` failed.
+
+    Cancelled and skipped runs say nothing about the code, so they are passed over.
+    """
+    query = urllib.parse.urlencode({"branch": branch, "status": "completed", "per_page": 100})
+    data = api.get(f"/repos/{repo}/actions/runs?{query}")
+    runs = data.get("workflow_runs", []) if isinstance(data, dict) else []
+    # A fork's pull request can come from a branch with the same name.
+    runs = [r for r in runs if r.get("event") not in ("pull_request", "pull_request_target")]
+    runs.sort(key=lambda r: r["created_at"], reverse=True)
+    failing = []
+    for wf in active:
+        for run in (r for r in runs if r["workflow_id"] == wf.id):
+            if run["conclusion"] in FAILED_CONCLUSIONS:
+                wf.failing_since = run["created_at"]
+                wf.run_url = wf.run_url or run.get("html_url", "")
+            elif run["conclusion"] == "success":
+                break
+        if wf.failing_since:
+            failing.append(wf)
+    return failing
+
+
 def check_repo(api: Api, meta: dict, now: datetime.datetime, stale_days: int, enable: bool) -> RepoHealth:
     health = RepoHealth(
         repo=meta["full_name"],
@@ -152,6 +183,8 @@ def check_repo(api: Api, meta: dict, now: datetime.datetime, stale_days: int, en
         stale = (
             not health.private and health.days_since_push is not None and health.days_since_push >= stale_days
         )
+        ref = meta.get("default_branch") or "HEAD"
+        active: list[WorkflowStatus] = []
         for wf in workflows:
             status = WorkflowStatus(
                 name=wf.get("name", ""), path=wf.get("path", ""), state=wf["state"], id=wf["id"]
@@ -162,11 +195,13 @@ def check_repo(api: Api, meta: dict, now: datetime.datetime, stale_days: int, en
                     api.put(f"/repos/{health.repo}/actions/workflows/{status.id}/enable")
                     status.reenabled = True
                 health.disabled.append(status)
-            elif status.state == "active" and stale and status.path.startswith(".github/workflows/"):
-                ref = meta.get("default_branch") or "HEAD"
-                if workflow_scheduled(api, health.repo, status.path, ref):
+            elif status.state == "active" and status.path.startswith(".github/workflows/"):
+                active.append(status)
+                if stale and workflow_scheduled(api, health.repo, status.path, ref):
                     status.scheduled = True
                     health.at_risk.append(status)
+        if active:
+            health.failing = find_failing(api, health.repo, ref, active)
     except (urllib.error.URLError, ValueError, KeyError) as exc:
         health.error = describe_error(exc)
     return health
@@ -198,11 +233,14 @@ def render_text(results: list[RepoHealth], stale_days: int) -> str:
                 f"AT RISK    {r.repo}: {w.path} ({w.name}), last push {r.days_since_push} days ago, "
                 f"{max(r.days_left or 0, 0)} days left"
             )
+        for w in r.failing:
+            out.append(f"FAILING    {r.repo}: {w.path} ({w.name}), since {w.failing_since[:10]}, {w.run_url}")
     checked = sum(1 for r in results if not r.archived)
     out.append(
         f"Checked {checked} repos: {still_disabled(results)} workflows disabled, "
         f"{sum(len(r.at_risk) for r in results)} scheduled workflows at risk "
-        f"(public, no push for {stale_days}+ days), {sum(1 for r in results if r.error)} errors."
+        f"(public, no push for {stale_days}+ days), {sum(len(r.failing) for r in results)} failing "
+        f"on the default branch, {sum(1 for r in results if r.error)} errors."
     )
     return "\n".join(out) + "\n"
 
@@ -217,11 +255,14 @@ def render_markdown(results: list[RepoHealth], stale_days: int) -> str:
             rows.append(
                 f"| {r.repo} | `{w.path}` | at risk | {r.days_since_push} | {max(r.days_left or 0, 0)} |"
             )
+        for w in r.failing:
+            state = f"[failing]({w.run_url}) since {w.failing_since[:10]}"
+            rows.append(f"| {r.repo} | `{w.path}` | {state} | {r.days_since_push} | – |")
         if r.error:
             rows.append(f"| {r.repo} | – | error: {r.error} | {r.days_since_push} | – |")
-    head = "## Scheduled workflow health\n\n"
+    head = "## Workflow health\n\n"
     if not rows:
-        return head + "No scheduled workflow is disabled or at risk.\n"
+        return head + "No workflow is disabled, at risk or failing.\n"
     table = "| Repo | Workflow | State | Days since push | Days left |\n|---|---|---|---|---|\n"
     note = (
         f"\nAt risk: public repo with no push for {stale_days}+ days; GitHub turns its schedules off "
@@ -277,7 +318,7 @@ def main(argv: list[str] | None = None, now: datetime.datetime | None = None) ->
         return 0
     if still_disabled(results):
         return 1
-    if args.fail_on == "any" and any(r.at_risk for r in results):
+    if args.fail_on == "any" and any(r.at_risk or r.failing for r in results):
         return 1
     return 0
 

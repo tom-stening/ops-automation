@@ -72,6 +72,8 @@ class FakeApi(m.Api):
         if method == "PUT":
             self.puts.append(path)
             return None, ""
+        if "/actions/runs?" in path and path not in self.routes:
+            return {"workflow_runs": []}, ""
         if path not in self.routes:
             raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)  # type: ignore[arg-type]
         return self.routes[path], ""
@@ -163,6 +165,55 @@ class CheckRepoTests(unittest.TestCase):
         self.assertEqual(h.error, "HTTP 404 Not Found")
 
 
+RUNS = "/repos/u/app/actions/runs?branch=main&status=completed&per_page=100"
+
+
+def run(workflow_id: int, conclusion: str, days: int, event: str = "push") -> dict:
+    return {
+        "workflow_id": workflow_id,
+        "conclusion": conclusion,
+        "created_at": days_ago(days),
+        "event": event,
+        "html_url": f"https://example.test/{workflow_id}/{days}",
+    }
+
+
+class FailingTests(unittest.TestCase):
+    def check(self, *runs: dict, state: str = "active") -> list[tuple[str, str, str]]:
+        api = FakeApi(
+            {
+                "/repos/u/app/actions/workflows?per_page=100": workflows(
+                    (1, ".github/workflows/ci.yml", state), (2, ".github/workflows/lint.yml", "active")
+                ),
+                RUNS: {"workflow_runs": list(runs)},
+            }
+        )
+        health = m.check_repo(api, repo_meta("u/app", 1), NOW, 45, enable=False)
+        self.assertEqual(health.error, "")
+        return [(w.path.rsplit("/", 1)[-1], w.failing_since, w.run_url) for w in health.failing]
+
+    def test_reports_start_of_the_current_failures_and_latest_run(self) -> None:
+        found = self.check(
+            run(1, "failure", 2),
+            run(2, "success", 2),
+            run(1, "timed_out", 5),
+            run(1, "success", 7),
+            run(1, "failure", 9),
+        )
+        self.assertEqual(found, [("ci.yml", days_ago(5), "https://example.test/1/2")])
+
+    def test_fixed_workflow_is_not_failing(self) -> None:
+        self.assertEqual(self.check(run(1, "success", 1), run(1, "failure", 2)), [])
+
+    def test_cancelled_runs_are_passed_over(self) -> None:
+        self.assertEqual(self.check(run(1, "cancelled", 1), run(1, "success", 2)), [])
+        self.assertEqual(len(self.check(run(1, "cancelled", 1), run(1, "failure", 2))), 1)
+
+    def test_pull_requests_and_disabled_workflows_do_not_count(self) -> None:
+        self.assertEqual(self.check(run(1, "failure", 1, event="pull_request")), [])
+        self.assertEqual(self.check(run(1, "failure", 1), state="disabled_manually"), [])
+
+
 class MainTests(unittest.TestCase):
     def run_main(self, routes: dict[str, object], *args: str, token: str = "t") -> tuple[int, str]:  # noqa: S107
         api = FakeApi(routes, token)
@@ -212,6 +263,22 @@ class MainTests(unittest.TestCase):
         self.assertEqual(self.run_main(self.routes(), "--owner", "u", "--enable", "--fail-on", "any")[0], 1)
         self.assertEqual(self.run_main(self.routes(), "--owner", "u", "--fail-on", "none")[0], 0)
 
+    def test_failing_is_a_warning_unless_fail_on_any(self) -> None:
+        routes = {
+            "/repos/u/app": repo_meta("u/app", 3),
+            "/repos/u/app/actions/workflows?per_page=100": workflows(
+                (1, ".github/workflows/ci.yml", "active")
+            ),
+            RUNS: {"workflow_runs": [run(1, "failure", 3)]},
+        }
+        code, out = self.run_main(routes, "--repo", "u/app")
+        self.assertEqual(code, 0)
+        self.assertIn("FAILING    u/app: .github/workflows/ci.yml (ci.yml), since 2026-11-28", out)
+        self.assertIn("1 failing on the default branch", out)
+        code, md = self.run_main(routes, "--repo", "u/app", "--fail-on", "any", "--format", "markdown")
+        self.assertEqual(code, 1)
+        self.assertIn("[failing](https://example.test/1/3) since 2026-11-28", md)
+
     def test_enable_needs_token(self) -> None:
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
@@ -237,7 +304,7 @@ class MainTests(unittest.TestCase):
         }
         code, md = self.run_main(routes, "--repo", "u/ok", "--format", "markdown")
         self.assertEqual(code, 0)
-        self.assertIn("No scheduled workflow is disabled or at risk.", md)
+        self.assertIn("No workflow is disabled, at risk or failing.", md)
 
     def test_pagination_reads_object_lists(self) -> None:
         api = m.Api("https://api.example.test", "")

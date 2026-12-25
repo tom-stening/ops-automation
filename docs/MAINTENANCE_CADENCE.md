@@ -75,6 +75,7 @@ pip-audit --requirement /tmp/frozen.txt --no-deps --disable-pip
 
 - Run `scripts/workflow_health.py --owner <account>` (or the shared `workflow-health.yml` from an active repo).
 - Re-enable any workflow GitHub disabled for inactivity (`--enable`), and push to any public repo the report lists as at risk.
+- Fix, or turn off, any workflow the report lists as failing on the default branch. Runs blocked by a billing lock also count as failed; those clear with the next billing cycle.
 - Run `scripts/fleet_adoption.py --owner <account>` and fix any `ops-ref` mismatch or local copy of a shared workflow.
 
 ---
