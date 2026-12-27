@@ -170,6 +170,32 @@ class BackupTests(unittest.TestCase):
         self.backup()
         self.assertEqual(self.sets(), ["2026-12-01"])
 
+    def test_leftovers_from_a_crash_on_another_day_are_cleared(self) -> None:
+        self.backup(day="2026-10-01")
+        (self.dest / "2026-10-01").rename(self.dest / ".replaced-2026-10-01")
+        (self.dest / ".partial-2026-11-01").mkdir()
+        self.backup()
+        self.assertEqual(self.sets(), ["2026-10-01", "2026-12-01"])
+        self.assertEqual(m.verify_set(self.dest / "2026-10-01"), [])
+
+    def test_renamed_default_branch_is_followed(self) -> None:
+        self.backup(day="2026-11-01")
+        run("branch", "-m", "main", "trunk", cwd=self.bare)
+        run("symbolic-ref", "HEAD", "refs/heads/trunk", cwd=self.bare)
+        rc, out = self.backup()
+        self.assertEqual(rc, 0, out)
+        (entry,) = json.loads((self.dest / "2026-12-01" / "MANIFEST.json").read_text())["repos"]
+        self.assertEqual(entry["default_branch"], "trunk")
+        self.assertEqual(entry["restored_head"], run("rev-parse", "trunk", cwd=self.bare))
+
+    def test_rerun_after_the_repo_was_emptied_keeps_the_good_copy(self) -> None:
+        self.backup()
+        self.bare.rename(self.bare.with_name("gone.git"))
+        run("init", "--quiet", "--bare", str(self.bare))
+        self.backup()
+        self.assertEqual(list(m.good_copies(self.dest / "2026-12-01")), ["me/app"])
+        self.assertEqual(m.verify_set(self.dest / "2026-12-01"), [])
+
     def test_missing_repo_fails_run(self) -> None:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):

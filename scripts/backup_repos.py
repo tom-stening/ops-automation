@@ -62,6 +62,8 @@ import github_api
 from github_api import Api, find_token
 
 SET_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+LEFTOVER_RE = re.compile(r"^\.(partial|replaced)-(\d{4}-\d{2}-\d{2})$")
+REMOTE_HEAD_RE = re.compile(r"^ref: (refs/heads/\S+)\tHEAD$", re.MULTILINE)
 USER_AGENT = "ops-automation-backup"
 DEFAULT_KEEP = 12
 
@@ -144,6 +146,10 @@ def update_mirror(repo: str, mirrors: Path, base_url: str, env: dict[str, str]) 
     if mirror.exists():
         git("-C", str(mirror), "remote", "set-url", "origin", url, env=env)
         git("-C", str(mirror), "fetch", "--prune", "--quiet", "origin", env=env)
+        # fetch leaves HEAD alone, so a default branch renamed since the clone would go missing.
+        remote_head = git("-C", str(mirror), "ls-remote", "--symref", "origin", "HEAD", env=env)
+        if match := REMOTE_HEAD_RE.match(remote_head):
+            git("-C", str(mirror), "symbolic-ref", "HEAD", match[1])
     else:
         mirror.parent.mkdir(parents=True, exist_ok=True)
         git("clone", "--mirror", "--quiet", url, str(mirror), env=env)
@@ -258,13 +264,25 @@ def good_copies(set_dir: Path) -> dict[str, RepoResult]:
 
 def carry_over(old_set: Path, new_set: Path, results: list[RepoResult]) -> list[RepoResult]:
     """Copy good copies from ``old_set`` for repos the new set lacks; return the entries to record."""
-    saved = {r.repo for r in results if r.ok}
+    saved = {r.repo for r in results if r.ok and r.bundle}  # an emptied repo has no bundle
     carried = {repo: entry for repo, entry in good_copies(old_set).items() if repo not in saved}
     for entry in carried.values():
         for name in (entry.bundle, *entry.metadata):
             shutil.copy2(old_set / name, new_set / name)
     entries = [r for r in results if r.repo not in carried] + list(carried.values())
     return sorted(entries, key=lambda r: r.repo)
+
+
+def clear_leftovers(dest: Path) -> None:
+    """Tidy up after runs, on any day, that died before their set was in place."""
+    for path in sorted(dest.iterdir()):
+        if not (match := LEFTOVER_RE.match(path.name)):
+            continue
+        set_dir = dest / match[2]
+        if match[1] == "replaced" and not set_dir.exists():  # it died during the swap
+            path.rename(set_dir)
+        else:
+            shutil.rmtree(path)
 
 
 def prune_sets(dest: Path, keep: int) -> list[str]:
@@ -345,12 +363,9 @@ def main(argv: list[str] | None = None) -> int:
     # Built beside the final folder, so a run that dies halfway leaves today's earlier set alone.
     partial = dest / f".partial-{args.date.isoformat()}"
     replaced = dest / f".replaced-{args.date.isoformat()}"
-    if replaced.exists() and not set_dir.exists():  # an earlier run died during the swap
-        replaced.rename(set_dir)
-    for leftover in (partial, replaced):
-        if leftover.exists():
-            shutil.rmtree(leftover)
-    partial.mkdir(parents=True)
+    dest.mkdir(parents=True, exist_ok=True)
+    clear_leftovers(dest)
+    partial.mkdir()
     env = git_env(args.base_url, token)
     results = [
         back_up_repo(r, partial, dest / "mirrors", args.base_url, env, args.metadata, args.api_url, token)
