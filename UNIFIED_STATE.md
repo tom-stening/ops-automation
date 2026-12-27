@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 25 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 28 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -42,6 +42,10 @@ Shared GitHub Actions workflows and scripts for the upkeep of every repo in the 
 - [x] WS-1 WslSentinel: the installed `wsl-system-guard` command crashes on start, repos stay marked "critical" after pressure ends, the cooldown hides a warning turning critical, one unwritable repo stops the daemon, and events.jsonl grows without limit. Fix and test each. Fixed in PR WslSentinel #2 (https://github.com/tom-stening/WslSentinel/pull/2). Merged 25 Dec on Tom's go-ahead.
 - [x] HG-2 HostGauge: the documented Polars demo crashes in its first phase. Fixed in PR HostGauge #3 (https://github.com/tom-stening/HostGauge/pull/3), to merge after #2. Merged 25 Dec on Tom's go-ahead.
 - [x] OPS-1 Report repos whose default-branch CI is red. HostGauge's was red for seven months unnoticed, because workflow_health.py only looks at disabled schedules. Done in PR #41 (https://github.com/tom-stening/ops-automation/pull/41). Merged 25 Dec on Tom's go-ahead.
+- [ ] OPS-2 backup_repos.py can lose good backups: old sets are pruned even when the new backup failed, and a second run on the same day deletes that day's good set before the new one exists. (claimed: claude-pipeline, 2026-12-28)
+- [ ] OPS-3 workflow_health.py misses a failing workflow that runs rarely in a busy repo, because it only reads the newest 100 runs of the whole repo. (claimed: claude-pipeline, 2026-12-28)
+- [ ] WS-2 WslSentinel: install.sh fails on Ubuntu 23.04 and later (pip refuses `--user` installs there), and running it again leaves the old daemon running. (claimed: claude-pipeline, 2026-12-28)
+- [ ] WS-3 WslSentinel: repo hooks ignore their shebang line, hook failures are silent, a timed-out hook leaves its child processes running, and stopping the daemon waits out the poll interval. (claimed: claude-pipeline, 2026-12-28)
 
 ## Business analysis (1 Dec 2026)
 
