@@ -7,18 +7,21 @@ reusable workflows do; copying one script on its own no longer works.
 - ``find_token()``: ``GH_TOKEN``, then ``GITHUB_TOKEN``, then ``gh auth token``;
   empty when none is found (public data only).
 - ``Api``: https-only requests with the GitHub JSON headers; ``get``, ``get_all``
-  (follows ``Link: rel="next"``) and ``put``.
+  (follows ``Link: rel="next"``) and ``put``. Any network failure is a
+  ``urllib.error.URLError``, so one lost connection can't end a whole report.
 - ``list_owner_repos()``: every repo an account owns, private ones too when the
   token can see them.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -61,9 +64,15 @@ class Api:
         req.add_header("User-Agent", self.user_agent)
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
-        with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
-            raw = resp.read()
-            link = resp.headers.get("Link", "") or ""
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+                raw = resp.read()
+                link = resp.headers.get("Link", "") or ""
+        except urllib.error.URLError:
+            raise
+        except (OSError, http.client.HTTPException) as exc:
+            # urllib wraps only errors while connecting; a connection lost after that comes through raw.
+            raise urllib.error.URLError(str(exc) or type(exc).__name__) from exc
         return (json.loads(raw) if raw else None), link
 
     def get(self, url: str) -> object:
