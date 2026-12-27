@@ -209,6 +209,23 @@ class FailingTests(unittest.TestCase):
         self.assertEqual(self.check(run(1, "cancelled", 1), run(1, "success", 2)), [])
         self.assertEqual(len(self.check(run(1, "cancelled", 1), run(1, "failure", 2))), 1)
 
+    def test_rare_workflow_pushed_off_the_first_page_is_looked_up(self) -> None:
+        runs_path = "/repos/u/app/actions/runs?branch=main&status=completed&per_page=100"
+        weekly_path = runs_path.replace("/actions/runs", "/actions/workflows/2/runs")
+        routes: dict[str, object] = {
+            "/repos/u/app/actions/workflows?per_page=100": workflows(
+                (1, ".github/workflows/ci.yml", "active"), (2, ".github/workflows/weekly.yml", "active")
+            ),
+            runs_path: {"workflow_runs": [run(1, "success", 1)] * 100},
+            weekly_path: {"workflow_runs": [run(2, "failure", 6, event="schedule")]},
+        }
+        health = m.check_repo(FakeApi(routes), repo_meta("u/app", 1), NOW, 45, enable=False)
+        self.assertEqual(health.error, "")
+        self.assertEqual(
+            [(w.path, w.failing_since) for w in health.failing],
+            [(".github/workflows/weekly.yml", days_ago(6))],
+        )
+
     def test_pull_requests_and_disabled_workflows_do_not_count(self) -> None:
         self.assertEqual(self.check(run(1, "failure", 1, event="pull_request")), [])
         self.assertEqual(self.check(run(1, "failure", 1), state="disabled_manually"), [])

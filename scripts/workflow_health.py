@@ -13,7 +13,8 @@ For each repository this script:
    ``schedule:`` trigger as at risk, with the days left before the 60-day cut-off;
 3. reports each active workflow whose latest finished run on the default branch
    failed, with the date it started failing (from the newest 100 runs, so the
-   date can be earlier than shown; pull request runs don't count);
+   date can be earlier than shown; pull request runs don't count). A workflow
+   missing from a busy repo's newest 100 runs is looked up on its own;
 4. with ``--enable``, turns the inactivity-disabled workflows back on
    (``PUT /repos/{repo}/actions/workflows/{id}/enable``).
 
@@ -60,6 +61,7 @@ DEFAULT_STALE_DAYS = 45
 ON_KEY_RE = re.compile(r"""^(?:on|"on"|'on'|true)\s*:(.*)$""")
 TOP_KEY_RE = re.compile(r"^[^\s#-]")
 INLINE_SCHEDULE_RE = re.compile(r"[\[{,\s]schedule\s*[,\]}:]")
+RUNS_PER_PAGE = 100
 FAILED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
 NESTED_SCHEDULE_RE = re.compile(r"^\s+schedule\s*:")
 
@@ -142,20 +144,30 @@ def workflow_scheduled(api: Api, repo: str, path: str, ref: str) -> bool:
     return has_schedule(base64.b64decode(data.get("content", "")).decode("utf-8", "replace"))
 
 
+def branch_runs(api: Api, path: str, branch: str) -> tuple[list[dict], bool]:
+    """Newest finished runs on ``branch``, newest first, and whether older ones were left out."""
+    query = urllib.parse.urlencode({"branch": branch, "status": "completed", "per_page": RUNS_PER_PAGE})
+    data = api.get(f"{path}?{query}")
+    page = data.get("workflow_runs", []) if isinstance(data, dict) else []
+    # A fork's pull request can come from a branch with the same name.
+    runs = [r for r in page if r.get("event") not in ("pull_request", "pull_request_target")]
+    runs.sort(key=lambda r: r["created_at"], reverse=True)
+    return runs, len(page) >= RUNS_PER_PAGE
+
+
 def find_failing(api: Api, repo: str, branch: str, active: list[WorkflowStatus]) -> list[WorkflowStatus]:
     """Active workflows whose latest finished run on ``branch`` failed.
 
     Cancelled and skipped runs say nothing about the code, so they are passed over.
     """
-    query = urllib.parse.urlencode({"branch": branch, "status": "completed", "per_page": 100})
-    data = api.get(f"/repos/{repo}/actions/runs?{query}")
-    runs = data.get("workflow_runs", []) if isinstance(data, dict) else []
-    # A fork's pull request can come from a branch with the same name.
-    runs = [r for r in runs if r.get("event") not in ("pull_request", "pull_request_target")]
-    runs.sort(key=lambda r: r["created_at"], reverse=True)
+    runs, more = branch_runs(api, f"/repos/{repo}/actions/runs", branch)
     failing = []
     for wf in active:
-        for run in (r for r in runs if r["workflow_id"] == wf.id):
+        own = [r for r in runs if r["workflow_id"] == wf.id]
+        if more and not any(r["conclusion"] in {"success", *FAILED_CONCLUSIONS} for r in own):
+            # Runs rarely, so busier workflows pushed its runs off the first page.
+            own, _ = branch_runs(api, f"/repos/{repo}/actions/workflows/{wf.id}/runs", branch)
+        for run in own:
             if run["conclusion"] in FAILED_CONCLUSIONS:
                 wf.failing_since = run["created_at"]
                 wf.run_url = wf.run_url or run.get("html_url", "")
