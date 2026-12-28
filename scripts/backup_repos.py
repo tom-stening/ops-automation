@@ -12,7 +12,11 @@ For each repository it:
    those live in GitHub rather than in git;
 5. records everything in ``MANIFEST.json`` and ``SHA256SUMS`` for the set.
 
-Old dated sets beyond ``--keep`` are deleted; the mirrors are kept.
+Old dated sets beyond ``--keep`` are deleted, except a set that holds the newest
+good copy of some repository (one that has since failed, been deleted or gone out
+of the token's sight). The mirrors are kept. A second run on the same day replaces
+that day's set only once the new one is written, and carries over good copies of
+repositories the second run didn't save.
 
 Usage::
 
@@ -43,6 +47,7 @@ import argparse
 import base64
 import datetime
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -57,6 +62,8 @@ import github_api
 from github_api import Api, find_token
 
 SET_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+LEFTOVER_RE = re.compile(r"^\.(partial|replaced)-(\d{4}-\d{2}-\d{2})$")
+REMOTE_HEAD_RE = re.compile(r"^ref: (refs/heads/\S+)\tHEAD$", re.MULTILINE)
 USER_AGENT = "ops-automation-backup"
 DEFAULT_KEEP = 12
 
@@ -139,6 +146,10 @@ def update_mirror(repo: str, mirrors: Path, base_url: str, env: dict[str, str]) 
     if mirror.exists():
         git("-C", str(mirror), "remote", "set-url", "origin", url, env=env)
         git("-C", str(mirror), "fetch", "--prune", "--quiet", "origin", env=env)
+        # fetch leaves HEAD alone, so a default branch renamed since the clone would go missing.
+        remote_head = git("-C", str(mirror), "ls-remote", "--symref", "origin", "HEAD", env=env)
+        if match := REMOTE_HEAD_RE.match(remote_head):
+            git("-C", str(mirror), "symbolic-ref", "HEAD", match[1])
     else:
         mirror.parent.mkdir(parents=True, exist_ok=True)
         git("clone", "--mirror", "--quiet", url, str(mirror), env=env)
@@ -200,8 +211,8 @@ def back_up_repo(
         if metadata:
             result.metadata = save_metadata(repo, set_dir, api_url, token)
         result.ok = True
-    except (RuntimeError, OSError, ValueError) as exc:  # urllib errors are OSError
-        result.error = str(exc)
+    except (RuntimeError, OSError, ValueError, http.client.HTTPException) as exc:  # urllib errors are OSError
+        result.error = str(exc) or type(exc).__name__
     return result
 
 
@@ -241,13 +252,51 @@ def verify_set(set_dir: Path) -> list[str]:
     return problems
 
 
+def good_copies(set_dir: Path) -> dict[str, RepoResult]:
+    """Repositories a set holds a restorable copy of (none if its manifest can't be read)."""
+    try:
+        manifest = json.loads((set_dir / "MANIFEST.json").read_text(encoding="utf-8"))
+        entries = [RepoResult(**entry) for entry in manifest["repos"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    return {e.repo: e for e in entries if e.ok and e.bundle and (set_dir / e.bundle).is_file()}
+
+
+def carry_over(old_set: Path, new_set: Path, results: list[RepoResult]) -> list[RepoResult]:
+    """Copy good copies from ``old_set`` for repos the new set lacks; return the entries to record."""
+    saved = {r.repo for r in results if r.ok and r.bundle}  # an emptied repo has no bundle
+    carried = {repo: entry for repo, entry in good_copies(old_set).items() if repo not in saved}
+    for entry in carried.values():
+        for name in (entry.bundle, *entry.metadata):
+            shutil.copy2(old_set / name, new_set / name)
+    entries = [r for r in results if r.repo not in carried] + list(carried.values())
+    return sorted(entries, key=lambda r: r.repo)
+
+
+def clear_leftovers(dest: Path) -> None:
+    """Tidy up after runs, on any day, that died before their set was in place."""
+    for path in sorted(dest.iterdir()):
+        if not (match := LEFTOVER_RE.match(path.name)):
+            continue
+        set_dir = dest / match[2]
+        if match[1] == "replaced" and not set_dir.exists():  # it died during the swap
+            path.rename(set_dir)
+        else:
+            shutil.rmtree(path)
+
+
 def prune_sets(dest: Path, keep: int) -> list[str]:
-    sets = sorted(p for p in dest.iterdir() if p.is_dir() and SET_NAME_RE.match(p.name))
+    """Delete sets beyond the newest ``keep``, but never the newest good copy of a repository."""
+    sets = sorted((p for p in dest.iterdir() if p.is_dir() and SET_NAME_RE.match(p.name)), reverse=True)
+    covered: set[str] = set()
     removed = []
-    for old in sets[: max(0, len(sets) - keep)]:
-        shutil.rmtree(old)
-        removed.append(old.name)
-    return removed
+    for position, path in enumerate(sets):
+        repos = good_copies(path).keys()
+        if position >= keep and repos <= covered:
+            shutil.rmtree(path)
+            removed.append(path.name)
+        covered |= repos
+    return sorted(removed)
 
 
 def report(results: list[RepoResult], set_dir: Path, removed: list[str]) -> str:
@@ -311,15 +360,23 @@ def main(argv: list[str] | None = None) -> int:
 
     dest = args.dest.expanduser().resolve()
     set_dir = dest / args.date.isoformat()
-    if set_dir.exists():
-        shutil.rmtree(set_dir)
-    set_dir.mkdir(parents=True)
+    # Built beside the final folder, so a run that dies halfway leaves today's earlier set alone.
+    partial = dest / f".partial-{args.date.isoformat()}"
+    replaced = dest / f".replaced-{args.date.isoformat()}"
+    dest.mkdir(parents=True, exist_ok=True)
+    clear_leftovers(dest)
+    partial.mkdir()
     env = git_env(args.base_url, token)
     results = [
-        back_up_repo(r, set_dir, dest / "mirrors", args.base_url, env, args.metadata, args.api_url, token)
+        back_up_repo(r, partial, dest / "mirrors", args.base_url, env, args.metadata, args.api_url, token)
         for r in repos
     ]
-    write_manifest(set_dir, results, args.date)
+    write_manifest(partial, carry_over(set_dir, partial, results), args.date)
+    if set_dir.exists():
+        set_dir.rename(replaced)
+    partial.rename(set_dir)
+    if replaced.exists():
+        shutil.rmtree(replaced)
     removed = prune_sets(dest, args.keep)
     sys.stdout.write(report(results, set_dir, removed))
     return 0 if all(r.ok for r in results) else 1

@@ -29,8 +29,13 @@ python scripts/backup_repos.py --dest /path/to/encrypted/backup --owner <user-or
 
 - `--repo owner/name` (repeatable) backs up named repos instead of, or as well
   as, everything an owner has.
-- `--keep 12` (default) keeps a year of monthly sets. Mirrors are kept and
+- `--keep 12` (default) keeps a year of monthly sets. An older set also stays
+  while it holds the newest good copy of some repo, so a run of failed backups,
+  a deleted repo or a token that loses access never removes the last copy.
+  Delete such a set by hand once you no longer need it. Mirrors are kept and
   updated in place, so later runs are fast.
+- A second run on the same day replaces that day's set when it finishes, and
+  keeps the earlier copy of any repo it didn't save.
 - `--no-metadata` skips the API export.
 - The exit code is 1 if any repo failed, so it can run from cron or a scheduled
   task.
@@ -58,9 +63,10 @@ The script doesn't encrypt. Follow 3-2-1:
 ## Restoring
 
 ```bash
-git clone owner__repo.bundle repo           # working copy from the bundle
-cd repo && git remote set-url origin <new host URL>
-git push --mirror origin                    # all branches and tags to the new host
+git clone owner__repo.bundle repo           # a working copy, on the default branch
+
+git clone --mirror owner__repo.bundle repo.git     # or: move every branch and tag to a new host
+git -C repo.git push <new host URL> 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
 ```
 
 Issues and pull requests come back as JSON for reference; importing them into a

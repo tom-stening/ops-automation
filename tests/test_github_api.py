@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import subprocess
 import unittest
+import urllib.error
 from unittest import mock
 
 from tests.helpers import load_script
@@ -44,6 +46,27 @@ class FindTokenTests(unittest.TestCase):
 
 
 class ApiTests(unittest.TestCase):
+    def test_lost_connection_is_a_url_error(self) -> None:
+        api = g.Api("https://api.example", "tok")
+        for lost in (http.client.IncompleteRead(b"x"), ConnectionResetError("reset"), TimeoutError()):
+            resp = Resp(b"")
+            with (
+                self.subTest(lost=lost),
+                mock.patch.object(resp, "read", side_effect=lost),
+                mock.patch.object(g.urllib.request, "urlopen", return_value=resp),
+                self.assertRaises(urllib.error.URLError),
+            ):
+                api.get("/x")
+
+    def test_http_error_keeps_its_code(self) -> None:
+        missing = urllib.error.HTTPError("https://api.example/x", 404, "Not Found", None, None)
+        with (
+            mock.patch.object(g.urllib.request, "urlopen", side_effect=missing),
+            self.assertRaises(urllib.error.HTTPError) as caught,
+        ):
+            g.Api("https://api.example", "tok").get("/x")
+        self.assertEqual(caught.exception.code, 404)
+
     def test_headers_paths_pages_and_key(self) -> None:
         seen = []
         pages = {
