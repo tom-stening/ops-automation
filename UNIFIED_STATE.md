@@ -1,6 +1,6 @@
 # Unified state: ops-automation
 
-Last updated 28 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
+Last updated 29 Dec 2026 by Claude. The one shared record of work done by every agent (Codex, Gemini, ChatGPT, Claude), the decisions made and the outstanding work. Read it first; build on it, don't redo it.
 
 Repo: tom-stening/ops-automation. This file was started on branch claude/agent-work-import (draft PR "Unified state for every agent").
 
@@ -97,6 +97,7 @@ One dated line per pass, newest last: who, what changed, what comes next.
 - 2026-12-28 05:15 AEDT Claude pipeline: tier C, treated as Green (the usage reading was 40 hours old and the weekly limit reset at 5:00 am). Found and fixed OPS-2, OPS-3 (https://github.com/tom-stening/ops-automation/pull/42), WS-2, WS-3 (https://github.com/tom-stening/WslSentinel/pull/3) and HG-3 (https://github.com/tom-stening/HostGauge/pull/4); all three are draft PRs, tested locally, and only the pipeline has checked them. Needs Tom: merging those three, and OPS-4. Next: no unblocked items; pick from new issues.
 - 2026-12-28 07:55 AEDT Claude pipeline: tier C, treated as Green (the usage reading was 43 hours old and predates the 5:00 am weekly reset). Three pipeline PRs were waiting, so this run reviewed them: #42 here, HostGauge #4 and WslSentinel #3 are all ready to merge (166, 1,215 and 16 tests pass locally). The review found and fixed OPS-5 and OPS-6 in #42. Human decision pending: merging those three PRs, because auto mode blocked the merge of #42, and OPS-4. Next: settle the merges, then pick from new issues.
 - 2026-12-28 14:08 AEDT Claude: on Tom's go-ahead merged #42 here (1012c0d), WslSentinel #3 (1891879) and HostGauge #4 (063eded) with merge commits. An installed WslSentinel needs scripts/install.sh run again to pick up its fixes. Needs Tom: OPS-4, and a release so @v1 callers get #41 and #42. Next: pick from new issues.
+- 2026-12-29 07:52 AEDT Claude pipeline: level Amber (35% weekly at 12:40 am, about 23 points ahead of pace), tier C, so verify-only: no new items, no chaining. No open issues here, and no open PRs apart from record PR #40, which merges cleanly. Verified main in all three repos: ops-automation 1012c0d (166 tests, ruff and zizmor clean, CI green), HostGauge 063eded (1,215 tests) and WslSentinel 1891879 (16 tests). v1 still points at v1.3.0, so @v1 callers don't have #41 and #42 yet. Human decision pending: OPS-4 (who makes the licence change), and the next release. Next: pick from new issues when the level is Green.
 
 ## How every agent uses this file (Claude, Codex, Gemini, ChatGPT)
 (copy of tom-stening/agent_coordinator Protocol.md, section "Shared project record", as of 2026-12-21. Refresh from the source rather than editing here.)
