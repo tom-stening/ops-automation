@@ -15,3 +15,12 @@ Only GitHub's included allowance is used here. Never ask Tom to add money, raise
 - **Don't raise it with Tom:** leave it out of messages, decision cards, his to-do page and "Needs Tom" lists. In a pull request or record, "Checks passed locally; GitHub's haven't run" is enough.
 - **If `main` requires a check that can't run:** leave the pull request open, take other work, and merge after the reset once the check passes. Don't ask Tom to pay, and don't switch off, skip or fake the check.
 - **Save minutes:** don't start or re-run Actions for anything you can check locally, and don't add scheduled workflows.
+
+## Positions, not names (Tom, 30 Dec 2026)
+
+Tom's rule for every document in every project: "The only time where people should be mentioned by name is in parts where it relates to that specific person at that specific time. If there is a reference to a person with no specific temporal application, then it should be the position."
+
+- **Write the position:** in policies, procedures, plans, registers, specifications, app text and DMS drafts, say "the founder" (Tom's position), "the reviewer", "the operator" and so on. That covers owners, approvers, next steps and "needs a decision from" lines.
+- **A name is right only for:** a dated fact about that person (who approved, decided, asked for or did something, and when), or where the law means the individual, such as an IP owner, a contracting party or a signature.
+- **Working files may name Tom:** this file, AGENTS.md, UNIFIED_STATE.md, handoffs, commits and pull requests.
+- **Check before you finish:** search each document you wrote or changed for names, and correct any that has no date with it, including ones that were already there.
